@@ -1,0 +1,109 @@
+PRIOR AUTHORIZATION POLICIES AND PROCEDURES
+Healthcare Payor System - 2024
+
+==============================================
+GENERAL PA POLICIES
+==============================================
+
+SERVICES REQUIRING PRIOR AUTHORIZATION:
+- Advanced imaging (MRI, CT, PET scans)
+- Elective inpatient admissions
+- Outpatient surgeries (most)
+- Specialty medications/biologics
+- Durable medical equipment >$1000
+- Home health services
+- Skilled nursing facility stays
+- Select outpatient procedures
+
+SERVICES NOT REQUIRING PA:
+- Emergency care
+- Preventive care
+- Primary care office visits
+- Basic lab tests
+- X-rays
+- Maternity care (routine)
+
+==============================================
+PA TURNAROUND TIMES
+==============================================
+
+Standard Requests:
+- Target: <30 seconds (auto-decision)
+- Maximum: 14 calendar days (regulatory)
+
+Urgent Requests:
+- Target: <30 seconds (auto-decision)
+- Maximum: 72 hours (regulatory)
+
+Emergency Requests:
+- Immediate (no PA required, retro-review)
+
+==============================================
+DECISION CATEGORIES
+==============================================
+
+APPROVED:
+- All criteria met
+- Medically necessary
+- Covered benefit
+- Provider receives approval number
+- Valid for specified timeframe
+
+DENIED:
+- Criteria not met
+- Not medically necessary
+- Not a covered benefit
+- Experimental/investigational
+- Appeal rights provided
+
+PENDING REVIEW:
+- Complex case requiring clinical review
+- High-cost procedure
+- Missing information
+- Assigned to medical reviewer
+- Timeframe provided
+
+==============================================
+APPEAL PROCESS
+==============================================
+
+Member/Provider Rights:
+- Internal appeal (first level)
+- External review (independent)
+- Expedited appeals for urgent cases
+
+Timeframes:
+- Submit appeal: 180 days from denial
+- Decision: 30 days (standard), 72 hours (urgent)
+
+==============================================
+MEDICAL NECESSITY DEFINITION
+==============================================
+
+Services are medically necessary if:
+1. Appropriate for symptoms/diagnosis
+2. Consistent with accepted standards of care
+3. Not primarily for convenience
+4. Most appropriate level of service
+5. Evidence-based
+
+==============================================
+RETROACTIVE REVIEW POLICY
+==============================================
+
+Emergency services are reviewed after delivery:
+- No PA required at time of service
+- Reviewed for medical necessity
+- Rarely denied if true emergency
+
+==============================================
+EXPERIMENTAL/INVESTIGATIONAL
+==============================================
+
+Criteria for denial:
+- Not FDA-approved for indication
+- Insufficient evidence of effectiveness
+- Investigational status
+- Not in published guidelines
+- Member may appeal or seek coverage exceptions
+

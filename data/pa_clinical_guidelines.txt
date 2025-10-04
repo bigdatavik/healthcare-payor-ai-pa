@@ -1,0 +1,366 @@
+PRIOR AUTHORIZATION CLINICAL GUIDELINES
+Healthcare Payor System - 2024 Guidelines
+
+==============================================
+MRI IMAGING GUIDELINES
+==============================================
+
+MRI KNEE (CPT 73721)
+Medical Necessity Criteria:
+- Documented knee pain persisting for at least 3 months
+- Failed conservative treatment including:
+  * Physical therapy (minimum 6 weeks)
+  * NSAIDs or other anti-inflammatory medications
+  * Activity modification
+- Clinical examination findings supporting need for advanced imaging:
+  * Joint line tenderness
+  * Positive McMurray test
+  * Limited range of motion
+  * Joint effusion
+- Rule out: Meniscal tear, ligament injury, cartilage damage
+
+Contraindications:
+- Active infection
+- Recent trauma (x-ray first)
+- Pacemaker or metal implants (unless MRI-safe)
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+MRI LUMBAR SPINE (CPT 72148)
+Medical Necessity Criteria:
+- Low back pain with radiculopathy symptoms >6 weeks
+- Failed conservative treatment:
+  * Physical therapy
+  * Oral medications
+  * Activity modification
+- Neurologic findings present:
+  * Positive straight leg raise
+  * Dermatomal sensory changes
+  * Motor weakness
+  * Reflex abnormalities
+- Considering surgical intervention or epidural injection
+
+Auto-Approval: YES (if criteria met)
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+MRI BRAIN (CPT 70551)
+Medical Necessity Criteria:
+Red Flag Symptoms (Auto-Approve):
+- Sudden severe headache ("worst headache of life")
+- Headache with neurologic deficits
+- New onset seizures
+- Acute vision changes
+- Suspected stroke or TIA
+
+Standard Criteria (Review Recommended):
+- Chronic migraines with change in pattern
+- Persistent headaches unresponsive to treatment
+- Dizziness with neurologic symptoms
+
+Auto-Approval: YES for red flags
+Review Required: YES for chronic conditions
+Turnaround Time: 2-4 hours for standard
+
+==============================================
+ORTHOPEDIC SURGERY GUIDELINES
+==============================================
+
+KNEE ARTHROSCOPY (CPT 29881)
+Medical Necessity Criteria:
+- MRI-confirmed diagnosis:
+  * Meniscal tear (particularly bucket-handle)
+  * ACL/PCL/MCL/LCL tear
+  * Loose bodies
+  * Cartilage damage
+- Mechanical symptoms:
+  * Locking
+  * Catching
+  * Giving way
+- Failed conservative treatment (6-8 weeks)
+- Appropriate surgical candidate
+
+Auto-Approval: YES (with MRI confirmation)
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+TOTAL KNEE REPLACEMENT (CPT 27447)
+Medical Necessity Criteria:
+- Severe osteoarthritis (Kellgren-Lawrence Grade 3 or 4)
+- Radiographic evidence of:
+  * Joint space narrowing
+  * Osteophyte formation
+  * Subchondral sclerosis
+  * Bone-on-bone contact
+- Failed conservative treatment >6 months:
+  * Physical therapy
+  * Weight management
+  * NSAIDs or corticosteroid injections
+  * Activity modification
+- Significant functional impairment:
+  * Difficulty walking
+  * Pain affecting sleep
+  * Limited activities of daily living
+- Medical clearance for surgery
+- BMI <40 (or active weight management program)
+
+Auto-Approval: NO
+Review Required: YES
+Review Timeframe: 3 business days
+Reviewer: Orthopedic specialist
+
+---
+
+TOTAL HIP REPLACEMENT (CPT 27130)
+Similar criteria to total knee replacement
+Auto-Approval: NO
+Review Required: YES
+Review Timeframe: 3 business days
+
+---
+
+ROTATOR CUFF REPAIR (CPT 29826)
+Medical Necessity Criteria:
+- MRI-confirmed full thickness rotator cuff tear
+- Significant functional impairment
+- Failed conservative treatment:
+  * Physical therapy 6-8 weeks
+  * Anti-inflammatory medications
+  * Corticosteroid injection
+- Appropriate surgical candidate
+- No evidence of severe arthropathy
+
+Auto-Approval: YES (if criteria met)
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+CARDIAC PROCEDURES
+==============================================
+
+ECHOCARDIOGRAM (CPT 93306)
+Medical Necessity Criteria - Auto-Approve:
+- New cardiac symptoms (chest pain, SOB, edema, palpitations)
+- New heart murmur requiring evaluation
+- Known valvular disease follow-up (annual)
+- Heart failure assessment
+- Pre-operative evaluation for cardiac history
+- Atrial fibrillation evaluation
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+EXERCISE STRESS TEST (CPT 93015)
+Medical Necessity Criteria:
+- Chest pain or anginal equivalent symptoms
+- Intermediate pretest probability for CAD:
+  * Age and risk factors
+  * Atypical chest pain
+  * Dyspnea on exertion
+- Risk stratification for known CAD
+- Pre-operative clearance (high-risk surgery)
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+CARDIAC CT ANGIOGRAPHY (CPT 64483)
+Medical Necessity Criteria:
+- Chest pain with intermediate pretest probability
+- Unable to perform exercise stress test
+- Equivocal stress test results
+- Evaluation of coronary anatomy
+- No prior cardiac catheterization within 2 years
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+CORONARY ANGIOPLASTY WITH STENT (CPT 92928)
+Emergency Auto-Approval Criteria:
+- STEMI (ST-elevation myocardial infarction)
+- NSTEMI with high-risk features
+- Unstable angina refractory to medical therapy
+- Cardiogenic shock
+- Post-cardiac arrest with suspected coronary cause
+
+Auto-Approval: YES (emergency only)
+Review Required: NO
+Turnaround Time: Immediate (life-saving procedure)
+
+==============================================
+GASTROENTEROLOGY PROCEDURES
+==============================================
+
+UPPER ENDOSCOPY (EGD) (CPT 43239)
+Medical Necessity Criteria - Auto-Approve:
+- GERD with alarm symptoms:
+  * Dysphagia
+  * Odynophagia
+  * Unintentional weight loss
+  * GI bleeding
+  * Persistent vomiting
+- Failed PPI therapy (8+ weeks)
+- Age >50 with new onset GERD
+- Suspected Barrett's esophagus
+- Celiac disease evaluation
+
+Auto-Approval: YES (if alarm symptoms)
+Review Required: NO for red flags, YES for routine
+Turnaround Time: Immediate or 24-48 hours
+
+---
+
+COLONOSCOPY (CPT 45378)
+Medical Necessity Criteria - Auto-Approve:
+- Screening colonoscopy age 45-75
+- Red flag symptoms:
+  * Rectal bleeding
+  * Unexplained weight loss
+  * Iron deficiency anemia
+  * Change in bowel habits
+- FIT positive (stool blood test)
+- Family history of colorectal cancer
+- IBD surveillance
+- Polyp follow-up per guidelines
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+WOUND CARE PROCEDURES
+==============================================
+
+WOUND DEBRIDEMENT (CPT 11042)
+Medical Necessity Criteria:
+- Chronic wound with necrotic tissue present
+- Diabetic foot ulcer or venous stasis ulcer
+- Pressure ulcer requiring debridement
+- Failed conservative wound care
+- Signs of infection or cellulitis
+- Adequate vascular supply documented
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+MENTAL HEALTH SERVICES
+==============================================
+
+PSYCHOTHERAPY (CPT 90834, 90837)
+Medical Necessity Criteria:
+- Diagnosed mental health condition:
+  * Major depressive disorder
+  * Generalized anxiety disorder
+  * PTSD
+  * Bipolar disorder
+  * Other DSM-5 diagnosis
+- Licensed mental health provider
+- Treatment plan documented
+
+Initial Authorization: 12 sessions
+Auto-Approval: YES
+Review Required: YES after initial 12 sessions
+Turnaround Time: Immediate
+
+==============================================
+SPECIALTY PHARMACY
+==============================================
+
+BIOLOGIC THERAPY (e.g., Infliximab J1745)
+Medical Necessity Criteria:
+- Appropriate diagnosis:
+  * Crohn's disease
+  * Ulcerative colitis
+  * Rheumatoid arthritis
+  * Psoriatic arthritis
+  * Ankylosing spondylitis
+- Failed conventional therapy:
+  * Oral medications tried first
+  * Step therapy requirements met
+- Lab screening completed:
+  * TB test negative
+  * Hepatitis B/C screening
+  * CBC and CMP recent
+- Prior authorization documentation complete
+- Prescriber is specialist in condition
+
+Auto-Approval: NO
+Review Required: YES
+Review Timeframe: 5 business days
+Reviewer: Pharmacy specialist
+
+==============================================
+SLEEP MEDICINE
+==============================================
+
+POLYSOMNOGRAPHY (CPT 95810)
+Medical Necessity Criteria:
+- Symptoms suggesting sleep apnea:
+  * Loud snoring
+  * Witnessed apneas
+  * Excessive daytime sleepiness
+  * Morning headaches
+  * Fragmented sleep
+- STOP-BANG score ≥3
+- Epworth Sleepiness Scale >10
+- No prior sleep study within 5 years
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+OBSTETRIC IMAGING
+==============================================
+
+OB ULTRASOUND (CPT 76805)
+Medical Necessity Criteria - Auto-Approve:
+- Routine prenatal ultrasounds per ACOG:
+  * First trimester dating
+  * Anatomy scan 18-22 weeks
+  * Growth assessment as indicated
+- High-risk pregnancy monitoring
+- Suspected complications:
+  * Vaginal bleeding
+  * Decreased fetal movement
+  * Suspected growth restriction
+  * Multiple gestation
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+EMERGENCY PROTOCOLS
+==============================================
+
+The following are ALWAYS auto-approved:
+- Life-threatening conditions
+- STEMI protocol
+- Stroke protocol (CT head, tPA)
+- Trauma activation
+- Sepsis protocol
+- PE protocol (high probability)
+- Acute surgical abdomen
+- Emergency surgery
+
+Turnaround Time: Immediate (within 2 seconds)
+
