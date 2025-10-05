@@ -645,7 +645,448 @@ print("\n🎉 RTPA Setup Complete! Ready for Streamlit UI!")
 
 ---
 
-## Cell 15: Sample Queries (Python)
+## Cell 15: Write Knowledge Assistant Content to Volume (Python)
+
+```python
+# Write Knowledge Assistant content directly to Volume
+# UPDATE THIS PATH with your actual Volume path!
+VOLUME_PATH = "/Volumes/my_catalog/payor_pa/knowledge_content"  # ← CHANGE THIS!
+
+# Create volume directory if it doesn't exist
+dbutils.fs.mkdirs(VOLUME_PATH)
+
+# PA Clinical Guidelines Content
+pa_clinical_guidelines_content = """PRIOR AUTHORIZATION CLINICAL GUIDELINES
+Healthcare Payor System - 2024 Guidelines
+
+==============================================
+MRI IMAGING GUIDELINES
+==============================================
+
+MRI KNEE (CPT 73721)
+Medical Necessity Criteria:
+- Documented knee pain persisting for at least 3 months
+- Failed conservative treatment including:
+  * Physical therapy (minimum 6 weeks)
+  * NSAIDs or other anti-inflammatory medications
+  * Activity modification
+- Clinical examination findings supporting need for advanced imaging:
+  * Joint line tenderness
+  * Positive McMurray test
+  * Limited range of motion
+  * Joint effusion
+- Rule out: Meniscal tear, ligament injury, cartilage damage
+
+Contraindications:
+- Active infection
+- Recent trauma (x-ray first)
+- Pacemaker or metal implants (unless MRI-safe)
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+MRI LUMBAR SPINE (CPT 72148)
+Medical Necessity Criteria:
+- Low back pain with radiculopathy symptoms >6 weeks
+- Failed conservative treatment:
+  * Physical therapy
+  * Oral medications
+  * Activity modification
+- Neurologic findings present:
+  * Positive straight leg raise
+  * Dermatomal sensory changes
+  * Motor weakness
+  * Reflex abnormalities
+- Considering surgical intervention or epidural injection
+
+Auto-Approval: YES (if criteria met)
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+MRI BRAIN (CPT 70551)
+Medical Necessity Criteria:
+Red Flag Symptoms (Auto-Approve):
+- Sudden severe headache ("worst headache of life")
+- Headache with neurologic deficits
+- New onset seizures
+- Acute vision changes
+- Suspected stroke or TIA
+
+Standard Criteria (Review Recommended):
+- Chronic migraines with change in pattern
+- Persistent headaches unresponsive to treatment
+- Dizziness with neurologic symptoms
+
+Auto-Approval: YES for red flags
+Review Required: YES for chronic conditions
+Turnaround Time: 2-4 hours for standard
+
+==============================================
+ORTHOPEDIC SURGERY GUIDELINES
+==============================================
+
+KNEE ARTHROSCOPY (CPT 29881)
+Medical Necessity Criteria:
+- MRI-confirmed diagnosis:
+  * Meniscal tear (particularly bucket-handle)
+  * ACL/PCL/MCL/LCL tear
+  * Loose bodies
+  * Cartilage damage
+- Mechanical symptoms:
+  * Locking
+  * Catching
+  * Giving way
+- Failed conservative treatment (6-8 weeks)
+- Appropriate surgical candidate
+
+Auto-Approval: YES (with MRI confirmation)
+Review Required: NO
+Turnaround Time: Immediate
+
+---
+
+TOTAL KNEE REPLACEMENT (CPT 27447)
+Medical Necessity Criteria:
+- Severe osteoarthritis (Kellgren-Lawrence Grade 3 or 4)
+- Radiographic evidence of:
+  * Joint space narrowing
+  * Osteophyte formation
+  * Subchondral sclerosis
+  * Bone-on-bone contact
+- Failed conservative treatment >12 months:
+  * Physical therapy
+  * Weight management
+  * NSAIDs/analgesics
+  * Intra-articular injections
+- Significantly affecting activities of daily living
+- Appropriate surgical candidate
+
+Auto-Approval: NO (high-cost procedure)
+Review Required: YES
+Turnaround Time: 3 business days
+
+---
+
+TOTAL HIP REPLACEMENT (CPT 27130)
+Medical Necessity Criteria:
+- Severe hip osteoarthritis or avascular necrosis
+- Radiographic evidence of severe joint degeneration
+- Failed conservative treatment >12 months
+- Significantly affecting mobility and quality of life
+- Appropriate surgical candidate
+
+Auto-Approval: NO (high-cost procedure)
+Review Required: YES
+Turnaround Time: 3 business days
+
+==============================================
+CARDIAC PROCEDURES
+==============================================
+
+CORONARY ANGIOPLASTY WITH STENT (CPT 92928)
+Medical Necessity Criteria:
+Emergency (Auto-Approve):
+- STEMI or NSTEMI
+- Unstable angina with high-risk features
+- Cardiogenic shock
+- Acute coronary syndrome
+
+Elective (Review Required):
+- Stable angina with positive stress test
+- >70% stenosis in major vessel
+- Failed medical management
+
+Auto-Approval: YES for emergency
+Review Required: YES for elective
+Turnaround Time: Immediate for emergency, 2 days for elective
+
+---
+
+CORONARY ARTERY BYPASS GRAFT (CPT 33533)
+Medical Necessity Criteria:
+- Left main disease >50% stenosis
+- Triple vessel disease
+- Two-vessel disease with proximal LAD involvement
+- Not candidate for PCI
+- Appropriate surgical candidate
+
+Auto-Approval: NO (major surgery)
+Review Required: YES
+Turnaround Time: 2-3 business days
+
+==============================================
+GASTROENTEROLOGY PROCEDURES
+==============================================
+
+UPPER ENDOSCOPY (CPT 43239)
+Medical Necessity Criteria:
+Alarm Symptoms (Auto-Approve):
+- GI bleeding
+- Dysphagia
+- Unintentional weight loss
+- Persistent vomiting
+- Anemia
+
+Standard Indications:
+- GERD refractory to PPI therapy >8 weeks
+- Barrett's esophagus surveillance
+- Celiac disease screening with positive serology
+
+Auto-Approval: YES for alarm symptoms
+Review Required: NO for standard indications
+Turnaround Time: Immediate
+
+---
+
+COLONOSCOPY (CPT 45378)
+Medical Necessity Criteria:
+- Age-appropriate screening (age 45-75)
+- Family history of colorectal cancer
+- Personal history of polyps
+- Alarm symptoms:
+  * Rectal bleeding
+  * Change in bowel habits
+  * Unexplained weight loss
+  * Iron deficiency anemia
+- IBD surveillance
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+WOUND CARE
+==============================================
+
+DEBRIDEMENT DIABETIC FOOT ULCER (CPT 11042)
+Medical Necessity Criteria:
+- Diabetic foot ulcer with complications:
+  * Exposed bone or tendon
+  * Signs of infection
+  * Non-healing despite outpatient care
+- Wagner grade 2 or higher
+- Failed conservative wound care
+- Vascular assessment completed
+
+Auto-Approval: YES (urgent care)
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+MENTAL HEALTH SERVICES
+==============================================
+
+INTENSIVE PSYCHOTHERAPY (CPT 90837)
+Medical Necessity Criteria:
+- Major depressive disorder (moderate to severe)
+- Bipolar disorder
+- PTSD
+- Severe anxiety disorders
+- Failed initial medication trial
+- Suicidal ideation or safety concerns
+- Functional impairment
+
+Auto-Approval: YES
+Review Required: NO
+Sessions Approved: 12 initially, then review
+Turnaround Time: Immediate
+
+==============================================
+SPECIALTY PHARMACY
+==============================================
+
+BIOLOGIC MEDICATIONS
+Medical Necessity Criteria:
+- Diagnosis confirmed by specialist
+- Failed conventional therapy
+- No contraindications
+- Appropriate monitoring plan in place
+- Medication on formulary or medical exception granted
+
+Auto-Approval: NO (high-cost)
+Review Required: YES (pharmacy benefit manager)
+Turnaround Time: 2-3 business days
+
+==============================================
+SLEEP MEDICINE
+==============================================
+
+SLEEP STUDY (CPT 95810)
+Medical Necessity Criteria:
+- Suspected obstructive sleep apnea:
+  * Excessive daytime sleepiness
+  * Loud snoring
+  * Witnessed apneas
+  * Morning headaches
+- High-risk comorbidities (HTN, CAD, obesity)
+- Epworth Sleepiness Scale >10
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+OBSTETRIC IMAGING
+==============================================
+
+FETAL ULTRASOUND (CPT 76805)
+Medical Necessity Criteria:
+- Routine prenatal screening (1 per trimester)
+- High-risk pregnancy monitoring
+- Suspected fetal abnormality
+- Pregnancy complications
+
+Auto-Approval: YES
+Review Required: NO
+Turnaround Time: Immediate
+
+==============================================
+EMERGENCY PROTOCOLS
+==============================================
+
+AUTO-APPROVED EMERGENCY SERVICES:
+- Trauma care
+- Stroke (tPA, thrombectomy)
+- STEMI/cardiac emergencies
+- Sepsis/septic shock
+- Acute respiratory failure
+- Cauda equina syndrome
+- Acute surgical abdomen
+- Severe bleeding
+
+All emergency services are auto-approved with retrospective review for medical necessity.
+"""
+
+# PA Policies and Procedures Content
+pa_policies_procedures_content = """PRIOR AUTHORIZATION POLICIES AND PROCEDURES
+Healthcare Payor System - 2024
+
+==============================================
+GENERAL PA POLICIES
+==============================================
+
+SERVICES REQUIRING PRIOR AUTHORIZATION:
+- Advanced imaging (MRI, CT, PET scans)
+- Elective inpatient admissions
+- Outpatient surgeries (most)
+- Specialty medications/biologics
+- Durable medical equipment >$1000
+- Home health services
+- Skilled nursing facility stays
+- Select outpatient procedures
+
+SERVICES NOT REQUIRING PA:
+- Emergency care
+- Preventive care
+- Primary care office visits
+- Basic lab tests
+- X-rays
+- Maternity care (routine)
+
+==============================================
+PA TURNAROUND TIMES
+==============================================
+
+Standard Requests:
+- Target: <30 seconds (auto-decision)
+- Maximum: 14 calendar days (regulatory)
+
+Urgent Requests:
+- Target: <30 seconds (auto-decision)
+- Maximum: 72 hours (regulatory)
+
+Emergency Requests:
+- Immediate (no PA required, retro-review)
+
+==============================================
+DECISION CATEGORIES
+==============================================
+
+APPROVED:
+- All criteria met
+- Medically necessary
+- Covered benefit
+- Provider receives approval number
+- Valid for specified timeframe
+
+DENIED:
+- Criteria not met
+- Not medically necessary
+- Not a covered benefit
+- Experimental/investigational
+- Appeal rights provided
+
+PENDING REVIEW:
+- Complex case requiring clinical review
+- High-cost procedure
+- Missing information
+- Assigned to medical reviewer
+- Timeframe provided
+
+==============================================
+APPEAL PROCESS
+==============================================
+
+Member/Provider Rights:
+- Internal appeal (first level)
+- External review (independent)
+- Expedited appeals for urgent cases
+
+Timeframes:
+- Submit appeal: 180 days from denial
+- Decision: 30 days (standard), 72 hours (urgent)
+
+==============================================
+MEDICAL NECESSITY DEFINITION
+==============================================
+
+Services are medically necessary if:
+1. Appropriate for symptoms/diagnosis
+2. Consistent with accepted standards of care
+3. Not primarily for convenience
+4. Most appropriate level of service
+5. Evidence-based
+
+==============================================
+RETROACTIVE REVIEW POLICY
+==============================================
+
+Emergency services are reviewed after delivery:
+- No PA required at time of service
+- Reviewed for medical necessity
+- Rarely denied if true emergency
+
+==============================================
+EXPERIMENTAL/INVESTIGATIONAL
+==============================================
+
+Services are considered experimental if:
+- Not FDA-approved for indication
+- Insufficient evidence of efficacy
+- Not accepted standard of care
+- Under investigation in clinical trials
+
+These services are typically not covered unless part of approved clinical trial.
+"""
+
+# Write files to Volume
+dbutils.fs.put(f"{VOLUME_PATH}/pa_clinical_guidelines.txt", pa_clinical_guidelines_content, overwrite=True)
+dbutils.fs.put(f"{VOLUME_PATH}/pa_policies_procedures.txt", pa_policies_procedures_content, overwrite=True)
+
+print(f"✅ Knowledge Assistant content written to: {VOLUME_PATH}")
+print(f"  - pa_clinical_guidelines.txt ({len(pa_clinical_guidelines_content)} characters)")
+print(f"  - pa_policies_procedures.txt ({len(pa_policies_procedures_content)} characters)")
+print(f"\n📚 Next: Add these files to your Knowledge Assistant endpoint!")
+```
+
+---
+
+## Cell 16: Sample Queries (Python)
 
 ```python
 # Sample queries to demonstrate the system
@@ -690,24 +1131,36 @@ print("\n✅ All sample queries executed successfully!")
 - ✅ Schema: `payor_pa`
 - ✅ 5 tables with 120 total records
 - ✅ 5 UC functions ready to use
-- ✅ Self-contained demo environment
+- ✅ 2 Knowledge Assistant content files written to Volume
+- ✅ Fully self-contained demo environment
 
 **Next Steps:**
-1. Update `config.py` in your Streamlit app:
+
+1. **Update Cell 15 with your Volume path:**
+   ```python
+   VOLUME_PATH = "/Volumes/YOUR_CATALOG/YOUR_SCHEMA/YOUR_VOLUME"  # ← Change this!
+   ```
+
+2. **Update `config.py` in your Streamlit app:**
    ```python
    UC_CATALOG = "my_catalog"
    UC_SCHEMA = "payor_pa"
    ```
 
-2. For Knowledge Assistant content, you'll need to upload:
-   - `data/pa_clinical_guidelines.txt`
-   - `data/pa_policies_procedures.txt`
-   
-   **Where to upload:** Tell me the Volume path and I'll give you the exact commands!
+3. **Add Volume files to Knowledge Assistant:**
+   - Go to **Serving** → **Endpoints** → Your Knowledge Assistant
+   - Click **"Add Documents"**
+   - Browse to your Volume path
+   - Select:
+     - `pa_clinical_guidelines.txt`
+     - `pa_policies_procedures.txt`
+   - Wait for indexing to complete (~2-5 minutes)
 
-3. Start Streamlit app:
+4. **Start Streamlit app:**
    ```bash
    streamlit run enhanced_healthcare_payor_app_mcp.py
    ```
 
 **Total time:** ~5-10 minutes to run all cells!
+
+**100% Self-Contained:** No CSV uploads, no file dependencies, no manual data entry! 🎯
