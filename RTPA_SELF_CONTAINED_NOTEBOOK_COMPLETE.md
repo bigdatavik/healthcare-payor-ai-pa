@@ -645,15 +645,32 @@ print("\n🎉 RTPA Setup Complete! Ready for Streamlit UI!")
 
 ---
 
-## Cell 15: Write Knowledge Assistant Content to Volume (Python)
+## Cell 15: Create Volume for Knowledge Assistant Content (Python)
+
+```python
+# Create Volume in payor_pa schema for Knowledge Assistant content
+VOLUME_NAME = "rtpa_knowledge"
+
+# Create volume if not exists
+spark.sql(f"""
+CREATE VOLUME IF NOT EXISTS {CATALOG}.{SCHEMA}.{VOLUME_NAME}
+COMMENT 'Knowledge Assistant content for RTPA feature'
+""")
+
+print(f"✅ Volume created: {CATALOG}.{SCHEMA}.{VOLUME_NAME}")
+
+# Set the volume path
+VOLUME_PATH = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME_NAME}"
+print(f"📁 Volume path: {VOLUME_PATH}")
+```
+
+---
+
+## Cell 16: Write Knowledge Assistant Content to Volume (Python)
 
 ```python
 # Write Knowledge Assistant content directly to Volume
-# UPDATE THIS PATH with your actual Volume path!
-VOLUME_PATH = "/Volumes/my_catalog/payor_pa/knowledge_content"  # ← CHANGE THIS!
-
-# Create volume directory if it doesn't exist
-dbutils.fs.mkdirs(VOLUME_PATH)
+# No need to change anything - uses VOLUME_PATH from previous cell!
 
 # PA Clinical Guidelines Content
 pa_clinical_guidelines_content = """PRIOR AUTHORIZATION CLINICAL GUIDELINES
@@ -1086,7 +1103,7 @@ print(f"\n📚 Next: Add these files to your Knowledge Assistant endpoint!")
 
 ---
 
-## Cell 16: Sample Queries (Python)
+## Cell 17: Sample Queries (Python)
 
 ```python
 # Sample queries to demonstrate the system
@@ -1136,31 +1153,28 @@ print("\n✅ All sample queries executed successfully!")
 
 **Next Steps:**
 
-1. **Update Cell 15 with your Volume path:**
-   ```python
-   VOLUME_PATH = "/Volumes/YOUR_CATALOG/YOUR_SCHEMA/YOUR_VOLUME"  # ← Change this!
-   ```
-
-2. **Update `config.py` in your Streamlit app:**
+1. **Update `config.py` in your Streamlit app:**
    ```python
    UC_CATALOG = "my_catalog"
    UC_SCHEMA = "payor_pa"
    ```
 
-3. **Add Volume files to Knowledge Assistant:**
+2. **Add Volume files to Knowledge Assistant:**
    - Go to **Serving** → **Endpoints** → Your Knowledge Assistant
    - Click **"Add Documents"**
-   - Browse to your Volume path
+   - Browse to: `/Volumes/my_catalog/payor_pa/rtpa_knowledge`
    - Select:
      - `pa_clinical_guidelines.txt`
      - `pa_policies_procedures.txt`
    - Wait for indexing to complete (~2-5 minutes)
 
-4. **Start Streamlit app:**
+3. **Start Streamlit app:**
    ```bash
    streamlit run enhanced_healthcare_payor_app_mcp.py
    ```
 
 **Total time:** ~5-10 minutes to run all cells!
 
-**100% Self-Contained:** No CSV uploads, no file dependencies, no manual data entry! 🎯
+**Volume created:** `/Volumes/my_catalog/payor_pa/rtpa_knowledge`
+
+**100% Self-Contained:** No CSV uploads, no file dependencies, no manual data entry, no path configuration! 🎯
