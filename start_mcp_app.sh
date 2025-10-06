@@ -28,8 +28,9 @@ echo "📍 Local URL: http://localhost:$PORT"
 echo "📍 Network URL: http://10.248.121.198:$PORT"
 echo ""
 echo "🔧 MCP Servers:"
-echo "   - Genie: https://adb-984752964297111.11.azuredatabricks.net/api/2.0/mcp/genie/01f06a3068a81406a386e8eaefc74545"
-echo "   - UC Functions: https://adb-984752964297111.11.azuredatabricks.net/api/2.0/mcp/functions/my_catalog/payer_silver"
+echo "   - Genie: https://adb-984752964297111.11.azuredatabricks.net/api/2.0/mcp/genie/01f0a247b824121899e24bfabd8ab29e"
+echo "   - UC Functions: https://adb-984752964297111.11.azuredatabricks.net/api/2.0/mcp/functions/my_catalog/payor_pa"
+echo "   - Knowledge Assistant: ka-497662ab-endpoint"
 echo ""
 
 streamlit run enhanced_healthcare_payor_app_mcp.py \
