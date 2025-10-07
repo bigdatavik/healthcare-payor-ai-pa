@@ -58,9 +58,17 @@ class UCFunctionsMCPClient:
                 server_url=self.mcp_url,
                 workspace_client=self.workspace_client
             )
-            st.success(f"✅ Connected to UC Functions MCP server: {self.mcp_url}")
+            # Only show success message if in Streamlit context
+            try:
+                st.success(f"✅ Connected to UC Functions MCP server: {self.mcp_url}")
+            except:
+                # Not in Streamlit context, that's fine
+                print(f"✅ Connected to UC Functions MCP server: {self.mcp_url}")
         except Exception as e:
-            st.error(f"❌ Failed to connect to UC Functions MCP server: {e}")
+            try:
+                st.error(f"❌ Failed to connect to UC Functions MCP server: {e}")
+            except:
+                print(f"❌ Failed to connect to UC Functions MCP server: {e}")
             self.mcp_client = None
     
     def list_tools(self) -> List[Dict[str, Any]]:

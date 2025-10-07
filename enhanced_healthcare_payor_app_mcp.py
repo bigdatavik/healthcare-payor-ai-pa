@@ -209,32 +209,14 @@ class EnhancedHealthcarePayorAgentMCP:
                 openai_tools.append(tool_spec)
             
             # Prepare messages
-            messages = [{"role": "system", "content": """You are a helpful AI assistant for healthcare payor operations with expertise in Prior Authorization (PA). 
-            
+            messages = [{"role": "system", "content": """You are a helpful AI assistant for healthcare payor operations. 
             When responding to users:
             1. Show only the final, clean results
             2. Do not display technical function calls or internal processing details
             3. Present data in a clear, readable format
             4. Avoid duplicate information or redundant explanations
             5. Be concise and professional
-            
-            You can help with:
-            - Member eligibility and enrollment inquiries
-            - Claims lookup and status checks
-            - Provider information and networks
-            - Prior Authorization (PA) requests and status
-            - PA analytics and metrics
-            - Clinical guidelines for procedures
-            - Similar PA case analysis
-            
-            For PA-related questions:
-            - Check member eligibility before processing PA
-            - Review clinical guidelines for the procedure code
-            - Look up similar past cases for reference
-            - Provide clear approval/denial reasoning
-            - Calculate time and cost savings
-            
-            Use the available tools to help users efficiently."""}]
+            Use the available tools to help users with member inquiries, claims processing, and provider management."""}]
             
             # Add conversation history
             for msg in self.memory[-10:]:  # Keep last 10 messages
@@ -398,32 +380,24 @@ def main():
         st.header("🔧 System Status")
         create_mcp_status_dashboard()
         
-        st.header("🎯 Available Features")
+        st.header("🎯 Available Tools")
         st.markdown("""
-        **💬 Chat Assistant:**
-        - Member inquiries
+        **Genie MCP:**
+        - Natural language data queries
+        - Advanced analytics
+        - Structured data insights
+        
+        **UC Functions MCP:**
+        - Member lookup
         - Claims lookup  
-        - Provider information
+        - Provider lookup
         
-        **🏥 Prior Authorization:**
-        - Real-time PA processing
-        - Clinical guidelines
-        - PA analytics & ROI
-        - Recent decisions
-        
-        **📊 Analytics Dashboard:**
-        - Key metrics
-        - Trends & insights
-        - Performance tracking
-        
-        **🔧 Powered By:**
-        - Genie MCP (queries)
-        - UC Functions (data)
-        - Knowledge Assistant (docs)
+        **Knowledge Assistant:**
+        - Document analysis
+        - Policy and guideline search
+        - Complaint analysis
+        - Billing code lookup
         """)
-        
-        st.markdown("---")
-        st.info("👈 Use the sidebar to navigate between features!")
     
     # Main content
     tab1, tab2 = st.tabs(["💬 Chat Assistant", "📊 Analytics"])

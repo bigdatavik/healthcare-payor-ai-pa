@@ -481,3 +481,4 @@ KNOWLEDGE_ASSISTANT_ENDPOINT_ID = "rtpa-knowledge-assistant"  # Update if new en
 **Endpoint:** `rtpa-knowledge-assistant` (or your existing endpoint)  
 **Volume Path:** `/Volumes/my_catalog/payor_pa/rtpa_knowledge/`  
 **Files:** 2 (pa_clinical_guidelines.txt, pa_policies_procedures.txt)
+

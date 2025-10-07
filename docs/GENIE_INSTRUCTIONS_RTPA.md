@@ -313,3 +313,4 @@ Include sample queries users can copy:
 **Last Updated:** October 5, 2025  
 **Genie Space:** `01f06a3068a81406a386e8eaefc74545`  
 **Schema:** `my_catalog.payor_pa`
+

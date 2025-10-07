@@ -8,8 +8,8 @@ Update these values for your deployment environment
 # =============================================================================
 
 # Unity Catalog Configuration
-CATALOG_NAME = "my_catalog"  # Update this for your catalog
-SCHEMA_NAME = "payer_silver"  # Update this for your schema
+CATALOG_NAME = "rtpa_catalog"  # Update this for your catalog
+SCHEMA_NAME = "payor_pa"  # Update this for your schema
 
 # =============================================================================
 # DATABRICKS CONFIGURATION
@@ -28,14 +28,14 @@ WORKSPACE_HOSTNAME = "adb-984752964297111.11.azuredatabricks.net"  # Update this
 # =============================================================================
 
 # Genie Space ID
-GENIE_SPACE_ID = "01f06a3068a81406a386e8eaefc74545"  # Update this for your Genie space
+GENIE_SPACE_ID = "01f0a247b824121899e24bfabd8ab29e"  # Update this for your Genie space
 
 # =============================================================================
 # KNOWLEDGE ASSISTANT CONFIGURATION
 # =============================================================================
 
 # Knowledge Assistant Endpoint ID
-KNOWLEDGE_ASSISTANT_ENDPOINT_ID = "ka-d0808962-endpoint"  # Update this for your Knowledge Assistant endpoint
+KNOWLEDGE_ASSISTANT_ENDPOINT_ID = "ka-497662ab-endpoint"  # Update this for your Knowledge Assistant endpoint
 
 # =============================================================================
 # AI MODEL CONFIGURATION
