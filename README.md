@@ -228,7 +228,7 @@ python test_production_readiness.py
 
 **Expected:** 100% pass rate (11/11) = Production ready! 🎉
 
-See [TESTING.md](./TESTING.md) for detailed testing guide.
+See [TESTING.md](./docs/TESTING.md) for detailed testing guide.
 
 ---
 
@@ -253,21 +253,16 @@ See [TESTING.md](./TESTING.md) for detailed testing guide.
 
 ### **Setup & Execution**
 
-- **[RTPA_EXECUTION_GUIDE.md](./RTPA_EXECUTION_GUIDE.md)** - Complete setup guide (15-20 min)
-- **[QUICK_START_COMMANDS.md](./QUICK_START_COMMANDS.md)** - All tested commands
-- **[TESTING.md](./TESTING.md)** - Testing documentation
+- **[RTPA_EXECUTION_GUIDE.md](./docs/RTPA_EXECUTION_GUIDE.md)** - Complete setup guide (15-20 min)
+- **[QUICK_START_COMMANDS.md](./docs/QUICK_START_COMMANDS.md)** - All tested commands
+- **[TESTING.md](./docs/TESTING.md)** - Testing documentation
 
 ### **Demo & Reference**
 
-- **[PA_DEMO_EXAMPLES.md](./PA_DEMO_EXAMPLES.md)** - 8 complete test scenarios
-- **[PA_QUICK_REFERENCE.md](./PA_QUICK_REFERENCE.md)** - Quick copy-paste examples
-- **[PRIOR_AUTH_DEMO_GUIDE.md](./PRIOR_AUTH_DEMO_GUIDE.md)** - Comprehensive demo walkthrough
-
-### **Additional Documentation**
-
-- **[docs/README.md](./docs/README.md)** - Complete system documentation
-- **[docs/RTPA_IMPLEMENTATION_GUIDE.md](./docs/RTPA_IMPLEMENTATION_GUIDE.md)** - Technical architecture
-- **[docs/guides/](./docs/guides/)** - Additional guides and references
+- **[PA_DEMO_EXAMPLES.md](./docs/PA_DEMO_EXAMPLES.md)** - 8 complete test scenarios
+- **[PA_QUICK_REFERENCE.md](./docs/PA_QUICK_REFERENCE.md)** - Quick copy-paste examples
+- **[PRIOR_AUTH_DEMO_GUIDE.md](./docs/PRIOR_AUTH_DEMO_GUIDE.md)** - Comprehensive demo walkthrough
+- **[RTPA_QUICK_REFERENCE.md](./docs/RTPA_QUICK_REFERENCE.md)** - RTPA quick reference
 
 ---
 
