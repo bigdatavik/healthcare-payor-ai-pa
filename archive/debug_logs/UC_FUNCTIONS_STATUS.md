@@ -143,3 +143,5 @@ Add SQL Warehouse ID to config for direct SQL execution of functions.
 **Workaround:** Use main Chat Assistant interface
 
 
+
+

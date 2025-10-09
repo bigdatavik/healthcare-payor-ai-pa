@@ -58,11 +58,11 @@ class UCFunctionsMCPClient:
                 server_url=self.mcp_url,
                 workspace_client=self.workspace_client
             )
-            # Only show success message if in Streamlit context
+            # Status messages removed - check sidebar for MCP status
+            # For non-Streamlit contexts (e.g., tests), print to console
             try:
-                st.success(f"✅ Connected to UC Functions MCP server: {self.mcp_url}")
+                import streamlit
             except:
-                # Not in Streamlit context, that's fine
                 print(f"✅ Connected to UC Functions MCP server: {self.mcp_url}")
         except Exception as e:
             try:
@@ -80,7 +80,7 @@ class UCFunctionsMCPClient:
             tools = self.mcp_client.list_tools()
             return [{"name": tool.name, "description": tool.description} for tool in tools]
         except Exception as e:
-            st.error(f"❌ Failed to list UC functions: {e}")
+            # Silently fail - status available in sidebar
             return []
     
     def call_function(self, function_name: str, **kwargs) -> Dict[str, Any]:
@@ -107,7 +107,8 @@ class UCFunctionsMCPClient:
                     "tool_used": "UC Functions MCP"
                 }
             except Exception as e:
-                st.info("ℹ️ UC Functions MCP server unavailable, trying direct database connection...")
+                # Silently fallback to direct connection
+                pass
         
         # Fallback to direct UC function call
         try:
@@ -153,6 +154,31 @@ class UCFunctionsMCPClient:
         kwargs = {"specialty_filter": specialty_filter} if specialty_filter else {}
         return self.call_function(function_name, **kwargs)
     
+    def check_pa_eligibility(self, member_id: str, service_date: str) -> Dict[str, Any]:
+        """Check PA eligibility for a member on a specific date"""
+        function_name = f"{self.catalog}__{self.schema}__check_pa_eligibility"
+        return self.call_function(function_name, input_member_id=member_id, input_service_date=service_date)
+    
+    def get_clinical_guideline(self, procedure_code: str) -> Dict[str, Any]:
+        """Get clinical guideline for a procedure code"""
+        function_name = f"{self.catalog}__{self.schema}__get_clinical_guideline"
+        return self.call_function(function_name, input_procedure_code=procedure_code)
+    
+    def get_similar_pa_cases(self, procedure_code: str, limit: int = 5) -> Dict[str, Any]:
+        """Get similar PA cases for a procedure code"""
+        function_name = f"{self.catalog}__{self.schema}__get_similar_pa_cases"
+        return self.call_function(function_name, input_procedure_code=procedure_code, limit_count=limit)
+    
+    def get_pa_analytics(self, start_date: str, end_date: str) -> Dict[str, Any]:
+        """Get PA analytics for a date range"""
+        function_name = f"{self.catalog}__{self.schema}__get_pa_analytics"
+        return self.call_function(function_name, start_date=start_date, end_date=end_date)
+    
+    def submit_pa_request(self, member_id: str, procedure_code: str) -> Dict[str, Any]:
+        """Submit a new PA request"""
+        function_name = f"{self.catalog}__{self.schema}__submit_pa_request"
+        return self.call_function(function_name, input_member_id=member_id, input_procedure_code=procedure_code)
+    
     def get_health_status(self) -> Dict[str, Any]:
         """Check health status of UC Functions MCP connection"""
         try:
@@ -194,9 +220,28 @@ def create_uc_functions_tools_for_langchain(uc_client: UCFunctionsMCPClient):
     class ProvidersLookupInput(BaseModel):
         specialty_filter: str = Field(description="Provider specialty to filter by", default="")
     
+    class CheckPAEligibilityInput(BaseModel):
+        member_id: str = Field(description="Member ID to check eligibility for")
+        service_date: str = Field(description="Service date in YYYY-MM-DD format")
+    
+    class GetClinicalGuidelineInput(BaseModel):
+        procedure_code: str = Field(description="Procedure code (CPT) to get guidelines for")
+    
+    class GetSimilarPACasesInput(BaseModel):
+        procedure_code: str = Field(description="Procedure code (CPT) to find similar cases for")
+        limit: int = Field(description="Maximum number of cases to return", default=5)
+    
+    class GetPAAnalyticsInput(BaseModel):
+        start_date: str = Field(description="Start date for analytics in YYYY-MM-DD format")
+        end_date: str = Field(description="End date for analytics in YYYY-MM-DD format")
+    
+    class SubmitPARequestInput(BaseModel):
+        member_id: str = Field(description="Member ID for PA request")
+        procedure_code: str = Field(description="Procedure code (CPT) for PA request")
+    
     class UCMemberLookupTool(BaseTool):
         name: str = f"{uc_client.catalog}__{uc_client.schema}__lookup_member"
-        description: str = f"Returns member information from {uc_client.catalog}.{uc_client.schema}.members table"
+        description: str = f"Returns member information from {uc_client.catalog}.{uc_client.schema}.pa_members table"
         args_schema: type[BaseModel] = MemberLookupInput
         
         def _run(self, input_id: str) -> str:
@@ -208,7 +253,7 @@ def create_uc_functions_tools_for_langchain(uc_client: UCFunctionsMCPClient):
     
     class UCClaimsLookupTool(BaseTool):
         name: str = f"{uc_client.catalog}__{uc_client.schema}__lookup_claims"
-        description: str = f"Returns claims for a member from {uc_client.catalog}.{uc_client.schema}.claims table"
+        description: str = f"Returns prior authorization claims for a member from {uc_client.catalog}.{uc_client.schema}.prior_authorizations table"
         args_schema: type[BaseModel] = ClaimsLookupInput
         
         def _run(self, member_id: str) -> str:
@@ -220,7 +265,7 @@ def create_uc_functions_tools_for_langchain(uc_client: UCFunctionsMCPClient):
     
     class UCProvidersLookupTool(BaseTool):
         name: str = f"{uc_client.catalog}__{uc_client.schema}__lookup_providers"
-        description: str = f"Returns providers by specialty from {uc_client.catalog}.{uc_client.schema}.providers table"
+        description: str = f"Returns providers by specialty from {uc_client.catalog}.{uc_client.schema}.pa_providers table"
         args_schema: type[BaseModel] = ProvidersLookupInput
         
         def _run(self, specialty_filter: str = "") -> str:
@@ -230,7 +275,76 @@ def create_uc_functions_tools_for_langchain(uc_client: UCFunctionsMCPClient):
             else:
                 return f"Error: {result['error']}"
     
-    return [UCMemberLookupTool(), UCClaimsLookupTool(), UCProvidersLookupTool()]
+    class UCCheckPAEligibilityTool(BaseTool):
+        name: str = f"{uc_client.catalog}__{uc_client.schema}__check_pa_eligibility"
+        description: str = "Check if a member is eligible for service on a specific date. Returns eligibility status, plan type, and coverage dates."
+        args_schema: type[BaseModel] = CheckPAEligibilityInput
+        
+        def _run(self, member_id: str, service_date: str) -> str:
+            result = uc_client.check_pa_eligibility(member_id, service_date)
+            if result["success"]:
+                return result["result"]
+            else:
+                return f"Error: {result['error']}"
+    
+    class UCGetClinicalGuidelineTool(BaseTool):
+        name: str = f"{uc_client.catalog}__{uc_client.schema}__get_clinical_guideline"
+        description: str = "Get clinical guidelines and approval criteria for a specific procedure code (CPT). Returns guideline details and whether review is required."
+        args_schema: type[BaseModel] = GetClinicalGuidelineInput
+        
+        def _run(self, procedure_code: str) -> str:
+            result = uc_client.get_clinical_guideline(procedure_code)
+            if result["success"]:
+                return result["result"]
+            else:
+                return f"Error: {result['error']}"
+    
+    class UCGetSimilarPACasesTool(BaseTool):
+        name: str = f"{uc_client.catalog}__{uc_client.schema}__get_similar_pa_cases"
+        description: str = "Find similar prior authorization cases for a procedure code. Returns past cases with decisions and approval reasons."
+        args_schema: type[BaseModel] = GetSimilarPACasesInput
+        
+        def _run(self, procedure_code: str, limit: int = 5) -> str:
+            result = uc_client.get_similar_pa_cases(procedure_code, limit)
+            if result["success"]:
+                return result["result"]
+            else:
+                return f"Error: {result['error']}"
+    
+    class UCGetPAAnalyticsTool(BaseTool):
+        name: str = f"{uc_client.catalog}__{uc_client.schema}__get_pa_analytics"
+        description: str = "Get prior authorization analytics for a date range. Returns metrics like approval rate, average decision time, and auto-approval rate."
+        args_schema: type[BaseModel] = GetPAAnalyticsInput
+        
+        def _run(self, start_date: str, end_date: str) -> str:
+            result = uc_client.get_pa_analytics(start_date, end_date)
+            if result["success"]:
+                return result["result"]
+            else:
+                return f"Error: {result['error']}"
+    
+    class UCSubmitPARequestTool(BaseTool):
+        name: str = f"{uc_client.catalog}__{uc_client.schema}__submit_pa_request"
+        description: str = "Generate a new PA ID for submitting a prior authorization request. Returns a unique PA identifier."
+        args_schema: type[BaseModel] = SubmitPARequestInput
+        
+        def _run(self, member_id: str, procedure_code: str) -> str:
+            result = uc_client.submit_pa_request(member_id, procedure_code)
+            if result["success"]:
+                return result["result"]
+            else:
+                return f"Error: {result['error']}"
+    
+    return [
+        UCMemberLookupTool(), 
+        UCClaimsLookupTool(), 
+        UCProvidersLookupTool(),
+        UCCheckPAEligibilityTool(),
+        UCGetClinicalGuidelineTool(),
+        UCGetSimilarPACasesTool(),
+        UCGetPAAnalyticsTool(),
+        UCSubmitPARequestTool()
+    ]
 
 # Configuration - Import from config.py
 try:

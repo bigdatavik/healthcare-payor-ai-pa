@@ -22,15 +22,15 @@ mcp_client = DatabricksMCPClient(
 tests = [
     {
         "name": "check_pa_eligibility",
-        "args": {"member_id": "1001", "service_date": "2024-10-15"}
+        "args": {"input_member_id": "1001", "input_service_date": "2024-10-15"}
     },
     {
         "name": "get_clinical_guideline", 
-        "args": {"procedure_code": "73721"}
+        "args": {"input_procedure_code": "73721"}
     },
     {
         "name": "get_similar_pa_cases",
-        "args": {"procedure_code": "73721", "limit": 5}
+        "args": {"input_procedure_code": "73721", "limit_count": 5}
     },
     {
         "name": "get_pa_analytics",
@@ -38,7 +38,7 @@ tests = [
     },
     {
         "name": "submit_pa_request",
-        "args": {"member_id": "1001", "procedure_code": "73721", "diagnosis_code": "M25.561"}
+        "args": {"input_member_id": "1001", "input_procedure_code": "73721"}
     }
 ]
 
@@ -86,5 +86,7 @@ for test in tests:
 print("\n" + "=" * 80, file=sys.stderr)
 print(f"SUMMARY: {passed} passed, {failed} failed out of {len(tests)} tests", file=sys.stderr)
 print("=" * 80, file=sys.stderr)
+
+
 
 

@@ -56,8 +56,9 @@ class GenieMCPClient:
                 server_url=self.mcp_url,
                 workspace_client=self.workspace_client
             )
-            st.success(f"✅ Connected to Genie MCP server: {self.mcp_url}")
+            # Status messages removed - check sidebar for MCP status
         except Exception as e:
+            # Only show errors on main screen
             st.error(f"❌ Failed to connect to Genie MCP server: {e}")
             self.mcp_client = None
     
@@ -70,7 +71,7 @@ class GenieMCPClient:
             tools = self.mcp_client.list_tools()
             return [{"name": tool.name, "description": tool.description} for tool in tools]
         except Exception as e:
-            st.error(f"❌ Failed to list Genie tools: {e}")
+            # Silently fail - status available in sidebar
             return []
     
     def query_genie(self, query: str) -> Dict[str, Any]:

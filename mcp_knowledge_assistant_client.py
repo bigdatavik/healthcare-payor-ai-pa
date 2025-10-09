@@ -49,9 +49,10 @@ class KnowledgeAssistantMCPClient:
             
             # Store token info for cleanup
             self._token_info = token.token_info
-            st.success("✅ Knowledge Assistant client initialized")
+            # Status messages removed - check sidebar for MCP status
         except Exception as e:
-            st.warning(f"⚠️ Failed to setup Knowledge Assistant client: {e}")
+            # Only show critical errors
+            st.error(f"❌ Failed to setup Knowledge Assistant client: {e}")
             self.knowledge_client = None
     
     def query_knowledge(self, query: str) -> Dict[str, Any]:

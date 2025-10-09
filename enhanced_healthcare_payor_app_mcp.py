@@ -71,7 +71,7 @@ class EnhancedHealthcarePayorAgentMCP:
                 self.workspace_client = WorkspaceClient()
             else:
                 self.workspace_client = WorkspaceClient(profile=DATABRICKS_PROFILE)
-            st.success("✅ Databricks workspace client initialized")
+            # Status messages removed - check sidebar for MCP status
             
             # Initialize Genie MCP client
             self.genie_client = get_genie_mcp_client()
@@ -93,34 +93,23 @@ class EnhancedHealthcarePayorAgentMCP:
         try:
             # Add Genie MCP tool
             if self.genie_client:
-                st.info(f"🔍 Genie client status: MCP client = {self.genie_client.mcp_client is not None}")
                 if self.genie_client.mcp_client:
                     genie_tool = create_genie_tool_for_langchain(self.genie_client)
                     self.tools.append(genie_tool)
-                    st.success("✅ Genie MCP tool loaded")
-                else:
-                    st.warning("⚠️ Genie MCP client not properly initialized")
-            else:
-                st.error("❌ Genie client not created")
             
             # Add UC Functions MCP tools
             if self.uc_functions_client and self.uc_functions_client.mcp_client:
                 uc_tools = create_uc_functions_tools_for_langchain(self.uc_functions_client)
                 self.tools.extend(uc_tools)
-                st.success(f"✅ UC Functions MCP tools loaded ({len(uc_tools)} tools)")
             
             # Add Knowledge Assistant tool
             if self.knowledge_assistant_client and self.knowledge_assistant_client.knowledge_client:
                 knowledge_tool = create_knowledge_assistant_tool_for_langchain(self.knowledge_assistant_client)
                 self.tools.append(knowledge_tool)
-                st.success("✅ Knowledge Assistant tool loaded")
-            else:
-                st.warning("⚠️ Knowledge Assistant tool not available")
             
+            # Status messages removed - check sidebar for MCP status
             if not self.tools:
-                st.warning("⚠️ No MCP tools available")
-            else:
-                st.success(f"✅ Total tools loaded: {len(self.tools)}")
+                st.error("❌ No MCP tools available - check sidebar for status")
                 
         except Exception as e:
             st.error(f"❌ Failed to setup tools: {e}")
@@ -141,7 +130,7 @@ class EnhancedHealthcarePayorAgentMCP:
             # Initialize memory
             self.memory = []
             
-            st.success("✅ AI Agent with MCP tools initialized")
+            # Status messages removed - check sidebar for MCP status
             
         except Exception as e:
             st.error(f"❌ Failed to setup agent: {e}")
@@ -313,55 +302,44 @@ class EnhancedHealthcarePayorAgentMCP:
 
 def create_mcp_status_dashboard():
     """Create MCP servers status dashboard"""
-    st.subheader("🔧 MCP Servers Status")
+    # Only show status if agent is already initialized
+    if 'agent_mcp' not in st.session_state:
+        st.info("🔄 Initializing MCP connections...")
+        return
     
-    col1, col2 = st.columns(2)
+    agent = st.session_state.agent_mcp
     
-    with col1:
-        st.markdown("#### Genie MCP Server")
-        try:
-            genie_client = get_genie_mcp_client()
-            genie_health = genie_client.get_health_status()
-            
-            if genie_health["status"] == "healthy":
-                st.success(f"✅ Connected to Genie MCP")
-                st.info(f"URL: {genie_health['mcp_url']}")
-                st.info(f"Tools: {genie_health['tools_count']}")
-            else:
-                st.error(f"❌ Genie MCP: {genie_health.get('error', 'Unknown error')}")
-        except Exception as e:
-            st.error(f"❌ Genie MCP Error: {e}")
+    st.markdown("#### Genie MCP")
+    try:
+        genie_health = agent.genie_client.get_health_status()
+        if genie_health["status"] == "healthy":
+            st.success(f"✅ Connected")
+            st.caption(f"Tools: {genie_health['tools_count']}")
+        else:
+            st.error(f"❌ {genie_health.get('error', 'Unknown error')}")
+    except Exception as e:
+        st.error(f"❌ Error: {str(e)[:50]}")
     
-    with col2:
-        st.markdown("#### UC Functions MCP Server")
-        try:
-            uc_client = get_uc_functions_mcp_client()
-            uc_health = uc_client.get_health_status()
-            
-            if uc_health["status"] == "healthy":
-                st.success(f"✅ Connected to UC Functions MCP")
-                st.info(f"URL: {uc_health['mcp_url']}")
-                st.info(f"Functions: {uc_health['functions_count']}")
-            else:
-                st.error(f"❌ UC Functions MCP: {uc_health.get('error', 'Unknown error')}")
-        except Exception as e:
-            st.error(f"❌ UC Functions MCP Error: {e}")
-        
-        st.markdown("#### Knowledge Assistant")
-        try:
-            if DATABRICKS_PROFILE == "auto-detect":
-                knowledge_client = get_knowledge_assistant_mcp_client(WorkspaceClient())
-            else:
-                knowledge_client = get_knowledge_assistant_mcp_client(WorkspaceClient(profile=DATABRICKS_PROFILE))
-            knowledge_health = knowledge_client.get_health_status()
-            
-            if knowledge_health["status"] == "healthy":
-                st.success(f"✅ Connected to Knowledge Assistant")
-                st.info(f"Endpoint: {knowledge_health['endpoint']}")
-            else:
-                st.error(f"❌ Knowledge Assistant: {knowledge_health.get('error', 'Unknown error')}")
-        except Exception as e:
-            st.error(f"❌ Knowledge Assistant Error: {e}")
+    st.markdown("#### UC Functions MCP")
+    try:
+        uc_health = agent.uc_functions_client.get_health_status()
+        if uc_health["status"] == "healthy":
+            st.success(f"✅ Connected")
+            st.caption(f"Functions: {uc_health['functions_count']}")
+        else:
+            st.error(f"❌ {uc_health.get('error', 'Unknown error')}")
+    except Exception as e:
+        st.error(f"❌ Error: {str(e)[:50]}")
+    
+    st.markdown("#### Knowledge Assistant")
+    try:
+        knowledge_health = agent.knowledge_assistant_client.get_health_status()
+        if knowledge_health["status"] == "healthy":
+            st.success(f"✅ Connected")
+        else:
+            st.error(f"❌ {knowledge_health.get('error', 'Unknown error')}")
+    except Exception as e:
+        st.error(f"❌ Error: {str(e)[:50]}")
 
 def main():
     """Main Streamlit application"""
@@ -374,6 +352,14 @@ def main():
     
     st.title("🏥 Enhanced Healthcare Payor AI System")
     st.subheader("Powered by Managed MCP Servers")
+    
+    # Add navigation info
+    st.info("💡 **New!** Check out the **Prior Authorization** page in the sidebar for comprehensive RTPA features including search, analytics, guidelines, and data lookup!")
+    
+    # Initialize agent FIRST (before sidebar to avoid blocking)
+    if 'agent_mcp' not in st.session_state:
+        with st.spinner("🔄 Initializing MCP-powered AI agent..."):
+            st.session_state.agent_mcp = EnhancedHealthcarePayorAgentMCP()
     
     # Sidebar
     with st.sidebar:
@@ -405,28 +391,39 @@ def main():
     with tab1:
         st.header("AI Assistant with MCP Integration")
         
-        # Initialize agent
-        if 'agent_mcp' not in st.session_state:
-            with st.spinner("Initializing MCP-powered AI agent..."):
-                st.session_state.agent_mcp = EnhancedHealthcarePayorAgentMCP()
+        # Chat interface at the TOP using a form
+        with st.form(key="chat_form", clear_on_submit=True):
+            user_input = st.text_input(
+                "💬 Ask me anything about healthcare, benefits, or claims...",
+                key="chat_input_form",
+                placeholder="Type your question here and press Enter..."
+            )
+            submit_button = st.form_submit_button("Send", use_container_width=True)
         
-        # Chat interface
-        if prompt := st.chat_input("Ask me anything about healthcare, benefits, or claims..."):
+        # Process new question
+        if submit_button and user_input and user_input.strip():
             # Add user message to chat history
-            st.session_state.messages.append({"role": "user", "content": prompt})
-            
-            # Display user message
-            with st.chat_message("user"):
-                st.write(prompt)
+            st.session_state.messages.append({"role": "user", "content": user_input})
             
             # Get AI response
-            with st.chat_message("assistant"):
-                with st.spinner("Thinking..."):
-                    response = st.session_state.agent_mcp.chat(prompt)
-                    st.write(response)
+            with st.spinner("🤔 Thinking..."):
+                response = st.session_state.agent_mcp.chat(user_input)
             
             # Add AI response to chat history
             st.session_state.messages.append({"role": "assistant", "content": response})
+            
+            # Force rerun to show new response
+            st.rerun()
+        
+        st.divider()
+        
+        # Display chat history in REVERSE order (newest first)
+        if st.session_state.messages:
+            for message in reversed(st.session_state.messages):
+                with st.chat_message(message["role"]):
+                    st.write(message["content"])
+        else:
+            st.info("👋 Start by asking a question above!")
     
     with tab2:
         st.header("📊 Analytics Dashboard")
