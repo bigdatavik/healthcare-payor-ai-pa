@@ -391,7 +391,26 @@ def main():
     with tab1:
         st.header("AI Assistant with MCP Integration")
         
-        # Chat interface at the TOP using a form
+        # Example questions - Always visible above the search bar
+        with st.expander("💡 Example Questions - Copy and paste to get started", expanded=False):
+            ex_col1, ex_col2, ex_col3 = st.columns(3)
+            
+            with ex_col1:
+                st.markdown("**👥 Member Queries:**")
+                st.code("Show me information for member 1001", language="text")
+                st.code("What is the coverage status for member 1002?", language="text")
+            
+            with ex_col2:
+                st.markdown("**📋 Claims Queries:**")
+                st.code("Show me recent claims for member 1001", language="text")
+                st.code("What claims are pending approval?", language="text")
+            
+            with ex_col3:
+                st.markdown("**📊 Analytics Queries:**")
+                st.code("What is the claim approval rate?", language="text")
+                st.code("Show me claim trends from the last month", language="text")
+        
+        # Chat interface using a form
         with st.form(key="chat_form", clear_on_submit=True):
             user_input = st.text_input(
                 "💬 Ask me anything about healthcare, benefits, or claims...",
@@ -414,28 +433,6 @@ def main():
             
             # Force rerun to show new response
             st.rerun()
-        
-        # Show example questions only when chat is empty
-        if not st.session_state.messages:
-            st.markdown("### 💡 Example Questions")
-            st.caption("Copy and paste these questions to get started")
-            
-            ex_col1, ex_col2, ex_col3 = st.columns(3)
-            
-            with ex_col1:
-                st.markdown("**👥 Member Queries:**")
-                st.code("Show me information for member 1001", language="text")
-                st.code("What is the coverage status for member 1002?", language="text")
-            
-            with ex_col2:
-                st.markdown("**📋 Claims Queries:**")
-                st.code("Show me recent claims for member 1001", language="text")
-                st.code("What claims are pending approval?", language="text")
-            
-            with ex_col3:
-                st.markdown("**📊 Analytics Queries:**")
-                st.code("What is the claim approval rate?", language="text")
-                st.code("Show me claim trends from the last month", language="text")
         
         st.divider()
         
