@@ -516,11 +516,78 @@ def create_pa_analytics_tab():
         
         # Check if we have any data
         if total_pas == 0:
-            st.info("""
-            📊 **No PA data available yet**
+            st.info("📊 **No PA Data Available**")
+            st.markdown("""
+            The analytics dashboard needs PA data to display metrics.
             
-            Submit some PA requests using the "Submit PA" tab to see analytics here!
+            ### 🔧 Quick Fix Options:
             """)
+            
+            # Add visual guidance
+            col1, col2, col3 = st.columns(3)
+            
+            with col1:
+                st.markdown("#### 1️⃣ Load Sample Data")
+                st.caption("Run the Databricks notebook to load 50 sample PA records")
+                with st.expander("📓 View Instructions"):
+                    st.code("""
+# In Databricks Workspace:
+
+1. Open notebook:
+   notebooks/define_rtpa_uc_tables_and_functions.ipynb
+
+2. Find and run the cell that creates 
+   the prior_authorizations table
+   (around cell 4-5)
+
+3. Look for confirmation:
+   ✅ prior_authorizations table 
+      created with 50 PA records
+
+4. Return here and click Refresh
+                    """, language="text")
+            
+            with col2:
+                st.markdown("#### 2️⃣ Submit Test PAs")
+                st.caption("Try the example scenarios in Submit PA tab")
+                st.info("""
+                **Note:** Current submit function 
+                generates PA IDs but doesn't 
+                persist to database yet.
+                
+                Use Option 1 (sample data) to 
+                see analytics working.
+                """)
+            
+            with col3:
+                st.markdown("#### 3️⃣ Refresh Analytics")
+                st.caption("Reload after data is added")
+                if st.button("🔄 Refresh Analytics Data", use_container_width=True):
+                    if 'pa_analytics_data' in st.session_state:
+                        del st.session_state.pa_analytics_data
+                    if 'analytics_loaded' in st.session_state:
+                        del st.session_state.analytics_loaded
+                    st.success("Cache cleared! Reloading...")
+                    st.rerun()
+            
+            # Show preview of what analytics will look like
+            st.markdown("---")
+            st.markdown("### 📊 Analytics Preview")
+            st.caption("Once data is loaded, you'll see metrics like these:")
+            
+            # Mock preview
+            preview_col1, preview_col2, preview_col3, preview_col4 = st.columns(4)
+            with preview_col1:
+                st.metric("🎯 Approval Rate", "85.5%", help="Percentage of approved PAs")
+            with preview_col2:
+                st.metric("⏱️ Avg Decision Time", "3.2s", help="Average time to decision")
+            with preview_col3:
+                st.metric("📋 Total PAs", "50", help="Total PA requests in period")
+            with preview_col4:
+                st.metric("🤖 Auto-Approval", "92.0%", help="PAs decided in <30 seconds")
+            
+            st.caption("💡 **Tip:** The sample data includes various PA scenarios: standard visits, high-cost surgeries, and emergency procedures.")
+            
             return
         
         col1, col2, col3, col4 = st.columns(4)

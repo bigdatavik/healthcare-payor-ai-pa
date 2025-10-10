@@ -1,93 +1,82 @@
-# Prior Authorization Tools Test Results
+/Users/vik.malhotra/anaconda3/lib/python3.11/site-packages/pandas/core/arrays/masked.py:61: UserWarning: Pandas requires version '1.3.6' or newer of 'bottleneck' (version '1.3.5' currently installed).
+  from pandas.core import (
 
-**Test Date:** 2025-10-09  
-**Test Script:** `test_pa_tools.py`
+================================================================================
+  PRIOR AUTHORIZATION TOOLS TEST SUITE
+================================================================================
 
-## Test Results Summary
+Configuration:
+  Catalog: rtpa_catalog
+  Schema: payor_pa
+  Workspace: adb-984752964297111.11.azuredatabricks.net
+  Genie Space: 01f0a247b824121899e24bfabd8ab29e
+  KA Endpoint: ka-497662ab-endpoint
 
-### ✅ UC Functions - WORKING
-All UC Functions are operational and returning data:
+================================================================================
+  TEST 1: UC FUNCTIONS
+================================================================================
 
-| Function | Status | Notes |
-|----------|--------|-------|
-| `check_pa_eligibility` | ✅ **WORKING** | Returns member eligibility data successfully |
-| `get_clinical_guideline` | ⚠️ **EMPTY DATA** | Function works but returns `<Empty output>` for procedure code 99213 |
-| `get_similar_pa_cases` | ⚠️ **EMPTY DATA** | Function works but returns `<Empty output>` for procedure code 99213 |
-| `get_pa_analytics` | ✅ **WORKING** | Returns analytics data (zeros because no PAs in date range) |
+📦 Initializing UC Functions client...
+✅ Client initialized
 
-**Example Success:**
-```json
-{
-  "success": true,
-  "function_name": "rtpa_catalog__payor_pa__check_pa_eligibility",
-  "result": {
-    "is_eligible": true,
-    "plan_type": "PPO-001",
-    "plan_status": "ACTIVE",
-    "coverage_effective_date": "2024-01-01",
-    "message": "Active coverage - eligible for services"
-  },
-  "tool_used": "UC Functions MCP"
-}
-```
+🔍 Test 1.1: Check PA Eligibility
 
-### ❌ Knowledge Assistant - CONFIG ISSUE
-Knowledge Assistant has a catalog configuration problem:
+Eligibility Check: ✅ SUCCESS
+Data: {'success': True, 'function_name': 'rtpa_catalog__payor_pa__check_pa_eligibility', 'arguments': {'input_member_id': '1001', 'input_service_date': '2025-10-09'}, 'result': [TextContent(type='text', text='{"is_truncated":false,"columns":["is_eligible","plan_type","plan_status","coverage_effective_date","message"],"rows":[[true,"PPO-001","ACTIVE","2024-01-01","Active coverage - eligible for services"]]}', annotations=None, meta=None)], 'tool_used': 'UC Functions MCP'}
+--------------------------------------------------------------------------------
 
-**Error:** `Unity Catalog entity __databricks_internal_catalog_tiles_arclight_984752964297111.497662ab_a939abc2dc6a485c.ka_497662ab_8622f113_index does not exist.`
+🔍 Test 1.2: Get Clinical Guideline
 
-**Root Cause:** The Knowledge Assistant endpoint may not be properly configured or the vector index doesn't exist.
+Clinical Guideline: ✅ SUCCESS
+Data: {'success': True, 'function_name': 'rtpa_catalog__payor_pa__get_clinical_guideline', 'arguments': {'input_procedure_code': '99213'}, 'result': [TextContent(type='text', text='<Empty output>', annotations=None, meta=None)], 'tool_used': 'UC Functions MCP'}
+--------------------------------------------------------------------------------
 
-**Workaround:** The PA system should gracefully handle this error and continue with decision-making using available data.
+🔍 Test 1.3: Get Similar PA Cases
 
-### ❌ Genie - KNOWN LIMITATION
-Genie MCP returns errors in non-interactive contexts:
+Similar Cases: ✅ SUCCESS
+Data: {'success': True, 'function_name': 'rtpa_catalog__payor_pa__get_similar_pa_cases', 'arguments': {'input_procedure_code': '99213', 'limit_count': 5}, 'result': [TextContent(type='text', text='<Empty output>', annotations=None, meta=None)], 'tool_used': 'UC Functions MCP'}
+--------------------------------------------------------------------------------
 
-**Error:** `unhandled errors in a TaskGroup (1 sub-exception)`
+🔍 Test 1.4: Get PA Analytics
 
-**Root Cause:** This is a known issue with Genie MCP in automated/scripted contexts. Genie works fine in interactive Streamlit apps.
+PA Analytics: ✅ SUCCESS
+Data: {'success': True, 'function_name': 'rtpa_catalog__payor_pa__get_pa_analytics', 'arguments': {'start_date': '2025-09-09', 'end_date': '2025-10-09'}, 'result': [TextContent(type='text', text='{"is_truncated":false,"columns":["total_pas","approved","denied","pending_review","avg_decision_time_seconds","auto_approval_rate","cost_savings"],"rows":[[0,null,null,null,null,null,0.0]]}', annotations=None, meta=None)], 'tool_used': 'UC Functions MCP'}
+--------------------------------------------------------------------------------
 
-**Workaround:** The PA system should catch this error and continue. Genie analytics are supplementary, not required for PA decisions.
+================================================================================
+  TEST 2: KNOWLEDGE ASSISTANT
+================================================================================
 
-## Recommendations
+📦 Initializing Knowledge Assistant client...
+✅ Client initialized
 
-### 1. UI Must Handle Empty/Error Results Gracefully
+🔍 Test 2.1: Query PA Policy for Procedure Code
 
-The PA Decision Analysis UI should:
-- ✅ Continue processing even if some tools return empty data or errors
-- ✅ Display available data clearly
-- ✅ Show informative messages when data is unavailable
-- ✅ Make decisions based on available data only
+Policy Query: ✅ SUCCESS
+Data: {'success': True, 'query': 'What are the prior authorization requirements for office visits?', 'result': 'Error while retrieving information: Unity Catalog entity __databricks_internal_catalog_tiles_arclight_984752964297111.497662ab_a939abc2dc6a485c.ka_497662ab_8622f113_index does not exist.', 'tool_used': 'Knowledge Assistant'}
+--------------------------------------------------------------------------------
 
-### 2. Decision Logic Should Not Depend on Optional Tools
+================================================================================
+  TEST 3: GENIE ANALYTICS
+================================================================================
 
-The core PA decision logic should work with:
-- ✅ **Required**: Member eligibility (Working)
-- ⚠️ **Optional**: Clinical guidelines (May be empty)
-- ⚠️ **Optional**: Similar cases (May be empty)
-- ⚠️ **Optional**: Policy guidance (May error)
-- ⚠️ **Optional**: Historical analytics (May error)
+📦 Initializing Genie client...
+✅ Client initialized
 
-### 3. Data Population Needed
+🔍 Test 3.1: Query PA Table
 
-To get full functionality:
-- Populate `clinical_guidelines` table with procedure code 99213 and others
-- Populate `prior_authorizations` table with historical PA data
-- Fix Knowledge Assistant configuration or use a different knowledge source
-- Accept that Genie may not work in all contexts
+PA Count Query: ✅ SUCCESS
+Data: {'success': False, 'error': 'unhandled errors in a TaskGroup (1 sub-exception)', 'query': 'How many records are in rtpa_catalog.payor_pa.prior_authorizations?', 'tool_used': 'Genie MCP'}
+--------------------------------------------------------------------------------
 
-## Test Command
+🔍 Test 3.2: Query Approval Rates
 
-To run the test suite:
-```bash
-python test_pa_tools.py
-```
+Approval Rates Query: ✅ SUCCESS
+Data: {'success': False, 'error': 'unhandled errors in a TaskGroup (1 sub-exception)', 'query': 'Show me approval rates from rtpa_catalog.payor_pa.prior_authorizations', 'tool_used': 'Genie MCP'}
+--------------------------------------------------------------------------------
 
-## Next Steps
+================================================================================
+  TEST SUITE COMPLETED
+================================================================================
 
-1. ✅ Update PA UI to handle empty/error results gracefully
-2. ✅ Ensure PA decisions can be made with partial data
-3. ⚠️ Populate UC tables with sample data for testing
-4. ⚠️ Fix Knowledge Assistant configuration (if needed)
-5. ✅ Accept Genie limitations in automated contexts
 
