@@ -300,7 +300,7 @@ def create_pa_analytics_tab():
                         "auto_approval_rate": 100.0,
                         "cost_savings": 2000
                     }
-            else:
+                else:
                     data = result
                 
                 st.session_state.pa_analytics_data = data
