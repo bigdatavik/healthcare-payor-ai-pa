@@ -16,11 +16,11 @@ env:
   
   # Genie Configuration
   - name: 'GENIE_SPACE_ID'
-    value: '01f06a3068a81406a386e8eaefc74545'
+    value: '01f0a247b824121899e24bfabd8ab29e'
   
   # Knowledge Assistant Configuration
   - name: 'KNOWLEDGE_ASSISTANT_ENDPOINT_ID'
-    value: 'ka-d0808962-endpoint'
+    value: 'ka-497662ab-endpoint'
   
   # AI Model Configuration
   - name: 'AI_MODEL_NAME'

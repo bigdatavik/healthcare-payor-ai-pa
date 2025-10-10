@@ -401,36 +401,36 @@ def create_pa_dashboard():
                 value=f"{data['auto_approval_rate']:.1f}%",
                 delta="<30 sec decisions"
             )
-        
-        # Details section
+    
+    # Details section
     st.markdown("---")
-        detail_col1, detail_col2, detail_col3 = st.columns(3)
-        
-        with detail_col1:
-            st.info(f"""
-            **📊 Decision Breakdown:**
-            - ✅ Approved: **{data['approved']}** ({data['approved']/data['total_pas']*100:.1f}%)
-            - ⏸️ Pending Review: **{data['pending_review']}** ({data['pending_review']/data['total_pas']*100:.1f}%)
-            - ❌ Denied: **{data['denied']}** ({data['denied']/data['total_pas']*100:.1f}%)
-            """)
-        
-        with detail_col2:
-            st.success(f"""
-            **💰 Cost Savings:**
-            - Total Savings: **${data['cost_savings']:,.2f}**
-            - Per PA: **$40** saved
-            - Manual cost: $45/PA
-            - Automated cost: $5/PA
-            """)
-        
-        with detail_col3:
-            st.warning(f"""
-            **⚡ Performance:**
-            - Avg Time: **{data['avg_decision_time']:.2f}** seconds
-            - Auto Rate: **{data['auto_approval_rate']:.1f}%**
-            - Speed: **100x** faster than manual
-            - Cost: **90%** reduction
-            """)
+    detail_col1, detail_col2, detail_col3 = st.columns(3)
+    
+    with detail_col1:
+        st.info(f"""
+        **📊 Decision Breakdown:**
+        - ✅ Approved: **{data['approved']}** ({data['approved']/data['total_pas']*100:.1f}%)
+        - ⏸️ Pending Review: **{data['pending_review']}** ({data['pending_review']/data['total_pas']*100:.1f}%)
+        - ❌ Denied: **{data['denied']}** ({data['denied']/data['total_pas']*100:.1f}%)
+        """)
+    
+    with detail_col2:
+        st.success(f"""
+        **💰 Cost Savings:**
+        - Total Savings: **${data['cost_savings']:,.2f}**
+        - Per PA: **$40** saved
+        - Manual cost: $45/PA
+        - Automated cost: $5/PA
+        """)
+    
+    with detail_col3:
+        st.warning(f"""
+        **⚡ Performance:**
+        - Avg Time: **{data['avg_decision_time']:.2f}** seconds
+        - Auto Rate: **{data['auto_approval_rate']:.1f}%**
+        - Speed: **100x** faster than manual
+        - Cost: **90%** reduction
+        """)
     else:
         st.info("👆 Click 'Load All Analytics' button above to see real-time PA metrics from the database")
     
