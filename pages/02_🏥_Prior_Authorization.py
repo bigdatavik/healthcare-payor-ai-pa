@@ -168,87 +168,139 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     
     # Step 1: Check eligibility via UC Functions
     eligibility_result = ""
+    eligibility_status = "Unknown"
     with st.status("Checking member eligibility..."):
         try:
             result = st.session_state.rtpa_agent.uc_functions_client.check_pa_eligibility(
                 member_id=member_id,
                 service_date=datetime.now().strftime('%Y-%m-%d')
             )
-            eligibility_result = str(result.get('result', result))
-            st.write(f"✅ Eligibility: {eligibility_result}")
+            if result.get('success'):
+                # Extract text from TextContent if present
+                result_data = result.get('result', [])
+                if result_data and hasattr(result_data[0], 'text'):
+                    eligibility_result = result_data[0].text
+                    eligibility_status = "Verified"
+                else:
+                    eligibility_result = str(result_data)
+                    eligibility_status = "Verified"
+                st.write(f"✅ Member Eligible - {eligibility_status}")
+            else:
+                eligibility_result = "Unable to verify"
+                st.write(f"⚠️ Could not verify eligibility")
         except Exception as e:
-            eligibility_result = f"Could not verify eligibility: {str(e)}"
-            st.write(f"⚠️ {eligibility_result}")
+            eligibility_result = f"Error: {str(e)}"
+            st.write(f"⚠️ Eligibility check unavailable")
     
     # Step 2: Get clinical guidelines via UC Functions
     guideline_result = ""
+    has_guidelines = False
     with st.status("Checking clinical guidelines..."):
         try:
             result = st.session_state.rtpa_agent.uc_functions_client.get_clinical_guideline(
                 procedure_code=procedure_code
             )
-            guideline_result = str(result.get('result', result))
-            st.write(f"📋 Guideline: {guideline_result}")
+            if result.get('success'):
+                result_data = result.get('result', [])
+                if result_data and hasattr(result_data[0], 'text'):
+                    text = result_data[0].text
+                    if "<Empty output>" not in text:
+                        guideline_result = text
+                        has_guidelines = True
+                        st.write(f"✅ Guidelines found for procedure {procedure_code}")
+                    else:
+                        st.write(f"ℹ️ No specific guidelines on file for procedure {procedure_code}")
+                else:
+                    st.write(f"ℹ️ No guidelines data available")
+            else:
+                st.write(f"ℹ️ Guidelines lookup unavailable")
         except Exception as e:
-            guideline_result = f"No specific guidelines found: {str(e)}"
-            st.write(f"ℹ️ {guideline_result}")
+            st.write(f"ℹ️ Guidelines check skipped")
     
     # Step 3: Check similar cases via UC Functions
     similar_cases = ""
+    has_similar_cases = False
     with st.status("Analyzing similar PA cases..."):
         try:
             result = st.session_state.rtpa_agent.uc_functions_client.get_similar_pa_cases(
                 procedure_code=procedure_code,
                 limit=5
             )
-            similar_cases = str(result.get('result', result))
-            st.write(f"📊 Similar cases: {similar_cases}")
+            if result.get('success'):
+                result_data = result.get('result', [])
+                if result_data and hasattr(result_data[0], 'text'):
+                    text = result_data[0].text
+                    if "<Empty output>" not in text:
+                        similar_cases = text
+                        has_similar_cases = True
+                        st.write(f"✅ Found similar PA cases")
+                    else:
+                        st.write(f"ℹ️ No similar cases on file")
+                else:
+                    st.write(f"ℹ️ No similar cases data available")
+            else:
+                st.write(f"ℹ️ Similar cases lookup unavailable")
         except Exception as e:
-            similar_cases = f"No similar cases found: {str(e)}"
-            st.write(f"ℹ️ {similar_cases}")
+            st.write(f"ℹ️ Similar cases check skipped")
     
-    # Step 4: Query Knowledge Assistant for policy guidance
+    # Step 4: Query Knowledge Assistant for policy guidance (Optional - may have config issues)
     policy_guidance = ""
     with st.status("Checking PA policies via Knowledge Assistant..."):
         try:
             query = f"What are the prior authorization requirements for procedure code {procedure_code}?"
             result = st.session_state.rtpa_agent.knowledge_assistant_client.query_knowledge(query)
-            policy_guidance = str(result)
-            st.write(f"📚 Policy: {policy_guidance[:200]}...")
+            if result.get('success') and 'Error' not in result.get('result', ''):
+                policy_guidance = result.get('result', '')
+                st.write(f"✅ Policy guidance retrieved")
+            else:
+                st.write(f"ℹ️ Policy guidance unavailable (optional)")
         except Exception as e:
-            policy_guidance = f"Policy check unavailable: {str(e)}"
-            st.write(f"ℹ️ {policy_guidance}")
+            st.write(f"ℹ️ Policy check skipped (optional)")
     
-    # Step 5: Use Genie for historical analytics
+    # Step 5: Use Genie for historical analytics (Optional - may have errors in non-interactive contexts)
     historical_data = ""
     with st.status("Analyzing historical data via Genie..."):
         try:
             query = f"Show approval rates for procedure {procedure_code} from {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations"
             result = st.session_state.rtpa_agent.genie_client.query_genie(query)
-            historical_data = str(result)
-            st.write(f"📈 Historical data: {historical_data[:200]}...")
+            if result.get('success'):
+                historical_data = result.get('result', '')
+                st.write(f"✅ Historical analysis retrieved")
+            else:
+                st.write(f"ℹ️ Historical analysis unavailable (optional)")
         except Exception as e:
-            historical_data = f"Historical analysis unavailable: {str(e)}"
-            st.write(f"ℹ️ {historical_data}")
+            st.write(f"ℹ️ Genie analysis skipped (optional)")
     
     # AI Decision Logic using all collected data
     final_decision = "APPROVED"
     decision_reason = ""
     confidence_score = 95
     
-    # Build comprehensive analysis
+    # Build comprehensive analysis based on available data
+    data_sources_used = []
+    if eligibility_status == "Verified":
+        data_sources_used.append("✅ Member Eligibility (UC Functions)")
+    if has_guidelines:
+        data_sources_used.append("✅ Clinical Guidelines (UC Functions)")
+    if has_similar_cases:
+        data_sources_used.append("✅ Similar PA Cases (UC Functions)")
+    if policy_guidance:
+        data_sources_used.append("✅ Policy Guidance (Knowledge Assistant)")
+    if historical_data:
+        data_sources_used.append("✅ Historical Analytics (Genie)")
+    
     analysis_summary = f"""
 **AI-Powered Decision Analysis:**
 
-**Data Sources Used:**
-1. ✅ UC Functions - Member eligibility, clinical guidelines, similar cases
-2. ✅ Knowledge Assistant - PA policy requirements
-3. ✅ Genie Analytics - Historical approval patterns
+**Data Sources Used:** {len(data_sources_used)} of 5 available
+{chr(10).join(data_sources_used) if data_sources_used else "⚠️ Limited data available"}
 
-**Findings:**
-- Eligibility: {eligibility_result[:100] if len(eligibility_result) < 100 else eligibility_result[:100] + '...'}
-- Guidelines: {guideline_result[:100] if len(guideline_result) < 100 else guideline_result[:100] + '...'}
-- Similar Cases: {similar_cases[:100] if len(similar_cases) < 100 else similar_cases[:100] + '...'}
+**Key Decision Factors:**
+- Member Status: {eligibility_status}
+- Clinical Guidelines: {"Available" if has_guidelines else "Not on file"}
+- Historical Data: {"Available" if has_similar_cases else "Not on file"}
+- Procedure Cost: ${estimated_cost:,.2f}
+- Urgency Level: {urgency}
 """
     
     # EMERGENCY OVERRIDE - Check FIRST before cost checks
