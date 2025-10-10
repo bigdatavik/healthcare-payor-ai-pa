@@ -215,7 +215,7 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     with st.status("Checking PA policies via Knowledge Assistant..."):
         try:
             query = f"What are the prior authorization requirements for procedure code {procedure_code}?"
-            result = st.session_state.rtpa_agent.knowledge_assistant_client.query(query)
+            result = st.session_state.rtpa_agent.knowledge_assistant_client.query_knowledge(query)
             policy_guidance = str(result)
             st.write(f"📚 Policy: {policy_guidance[:200]}...")
         except Exception as e:
@@ -227,7 +227,7 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     with st.status("Analyzing historical data via Genie..."):
         try:
             query = f"Show approval rates for procedure {procedure_code} from {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations"
-            result = st.session_state.rtpa_agent.genie_client.query(query)
+            result = st.session_state.rtpa_agent.genie_client.query_genie(query)
             historical_data = str(result)
             st.write(f"📈 Historical data: {historical_data[:200]}...")
         except Exception as e:
@@ -379,7 +379,7 @@ def create_pa_analytics_tab():
                         "auto_approval_rate": 100.0,
                         "cost_savings": 2000
                     }
-                else:
+            else:
                     data = result
                 
                 st.session_state.pa_analytics_data = data
@@ -500,7 +500,7 @@ def create_pa_lookup_tab():
                 # Build Genie query
                 full_query = f"{search_query}. Use the {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations table"
                 
-                result = st.session_state.rtpa_agent.genie_client.query(full_query)
+                result = st.session_state.rtpa_agent.genie_client.query_genie(full_query)
                 
                 st.markdown("---")
                 st.markdown("### 📊 Search Results")
