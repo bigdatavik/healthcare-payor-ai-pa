@@ -300,7 +300,7 @@ def create_pa_analytics_tab():
                         "auto_approval_rate": 100.0,
                         "cost_savings": 2000
                     }
-                else:
+            else:
                     data = result
                 
                 st.session_state.pa_analytics_data = data
@@ -392,85 +392,94 @@ def create_pa_analytics_tab():
 
 def create_pa_lookup_tab():
     """Tab for PA lookup and search"""
-    st.header("PA Lookup & Search")
+    st.header("🔍 PA Lookup & Search")
+    st.markdown("Search for Prior Authorization records using Genie AI")
     
-    # Search options
-    search_type = st.selectbox(
-        "Search By:",
-        ["Recent PAs", "By Status", "By Member ID", "By PA ID"]
-    )
+    # Simple search interface
+    st.markdown("### Quick Search")
     
-    query = None
+    # Check if there's a pre-filled query from example buttons
+    default_query = st.session_state.get('search_query', '')
+    if default_query and 'search_query' in st.session_state:
+        del st.session_state.search_query  # Clear it after reading
     
-    if search_type == "Recent PAs":
-        limit = st.number_input("Number of PAs to retrieve", min_value=1, max_value=50, value=3)
-        if st.button("🔍 Search"):
-            query = f"Show me the {limit} most recent prior authorizations"
+    col1, col2 = st.columns([3, 1])
+    with col1:
+        search_query = st.text_input(
+            "Ask a question about PAs:",
+            value=default_query,
+            placeholder="e.g., Show me recent PAs, Find PAs for member 1001, Show approved PAs",
+            label_visibility="collapsed"
+        )
+    with col2:
+        search_button = st.button("🔍 Search", type="primary", use_container_width=True)
     
-    elif search_type == "By Status":
-        status = st.selectbox("Status", ["APPROVED", "PENDING_REVIEW", "DENIED"])
-        if st.button("🔍 Search"):
-            query = f"Show me all prior authorizations with status {status}"
-    
-    elif search_type == "By Member ID":
-        member_id = st.text_input("Member ID", placeholder="e.g., 1001")
-        if st.button("🔍 Search") and member_id:
-            query = f"Show me all prior authorizations for member {member_id}"
-    
-    elif search_type == "By PA ID":
-        pa_id = st.text_input("PA ID", placeholder="e.g., PA-001")
-        if st.button("🔍 Search") and pa_id:
-            query = f"Show me prior authorization {pa_id}"
-    
-    if query:
-        with st.spinner("Searching..."):
+    # Auto-trigger search if there's a default query
+    if (search_button and search_query) or (default_query and search_query):
+        with st.spinner("Searching PA records..."):
             try:
-                # Use Genie to search PA data
-                result = st.session_state.rtpa_agent.genie_client.query(
-                    f"{query} from {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations"
-                )
+                # Build Genie query
+                full_query = f"{search_query}. Use the {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations table"
                 
+                result = st.session_state.rtpa_agent.genie_client.query(full_query)
+                
+                st.markdown("---")
                 st.markdown("### 📊 Search Results")
                 st.markdown(result)
                 
-                # Add helpful tips
-                with st.expander("💡 Tips for Better Searches"):
-                    st.markdown("""
-**Quick Searches:**
-- **Recent PAs**: See what was just submitted
-- **By Status**: Find all pending reviews or approved cases
-- **By Member**: See a member's PA history
-- **By PA ID**: Get complete details for a specific PA
-
-**Sample IDs:**
-- Members: 1001-1030
-- PAs: PA-001 to PA-050
-- Status options: APPROVED, PENDING_REVIEW, REVIEW_REQUIRED
-                    """)
             except Exception as e:
                 st.error(f"Search error: {e}")
+                st.info("Try rephrasing your question or use the examples below")
     
-    # Quick access buttons
+    # Example searches
     st.markdown("---")
-    st.markdown("#### 🚀 Quick Access")
+    st.markdown("### 💡 Example Searches")
     
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3 = st.columns(3)
     
     with col1:
-        if st.button("Pending Review", use_container_width=True):
-            st.info("Showing PAs pending review...")
+        st.markdown("**By Member:**")
+        if st.button("PAs for Member 1001", use_container_width=True):
+            st.session_state.search_query = "Show all prior authorizations for member_id 1001"
+            st.rerun()
+        if st.button("PAs for Member 1002", use_container_width=True):
+            st.session_state.search_query = "Show all prior authorizations for member_id 1002"
+            st.rerun()
     
     with col2:
-        if st.button("Recent Approvals", use_container_width=True):
-            st.info("Showing recent approvals...")
+        st.markdown("**By Status:**")
+        if st.button("Show Approved PAs", use_container_width=True):
+            st.session_state.search_query = "Show all approved prior authorizations"
+            st.rerun()
+        if st.button("Show Pending Review", use_container_width=True):
+            st.session_state.search_query = "Show all prior authorizations with status pending review"
+            st.rerun()
     
     with col3:
-        if st.button("Emergency PAs", use_container_width=True):
-            st.info("Showing emergency PAs...")
+        st.markdown("**Recent & Cost:**")
+        if st.button("Recent 5 PAs", use_container_width=True):
+            st.session_state.search_query = "Show me the 5 most recent prior authorizations"
+            st.rerun()
+        if st.button("High Cost PAs (>$20K)", use_container_width=True):
+            st.session_state.search_query = "Show prior authorizations with estimated cost greater than 20000"
+            st.rerun()
     
-    with col4:
-        if st.button("High-Cost PAs", use_container_width=True):
-            st.info("Showing high-cost PAs (>$20K)...")
+    # Sample data reference
+    with st.expander("📋 Sample Data Reference"):
+        st.markdown("""
+**Member IDs:** 1001, 1002, 1003, 1004, 1005, etc.
+        
+**Provider IDs:** PROV-123, PROV-124, PROV-125, etc.
+        
+**PA IDs:** PA-001, PA-002, PA-003, etc.
+        
+**Status Values:**
+- APPROVED
+- PENDING_REVIEW
+- DENIED
+        
+**Procedure Codes:** 99213 (Office Visit), 27447 (Knee Replacement), 92928 (Cardiac Cath), etc.
+        """)
 
 if __name__ == "__main__":
     main()
