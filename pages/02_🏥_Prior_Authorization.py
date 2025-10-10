@@ -968,348 +968,237 @@ def display_pa_results_table(results_data, source="UC Functions"):
 
 
 def create_pa_lookup_tab():
-    """Tab for PA lookup and search with multiple search methods"""
+    """PA Lookup with Quick Lookup and AI Search tabs"""
     st.header("🔍 PA Lookup & Search")
-    st.markdown("Search Prior Authorization records using multiple tools")
+    st.caption("Search Prior Authorization records using direct lookups or AI-powered search")
     
-    # PHASE 1: Search Method Selector
-    st.markdown("### 🔎 Search Method")
-    search_type = st.radio(
-        "Choose your search method:",
-        ["🔍 Natural Language (Genie)", "📋 Direct Lookup (UC Functions)", "📚 Policy Search (Knowledge Assistant)"],
-        horizontal=True,
-        help="Genie: Flexible queries | UC Functions: Fast structured lookups | Knowledge Assistant: Policy documents"
-    )
+    # Create tabs
+    tab1, tab2 = st.tabs(["⚡ Quick Lookup (Fast)", "🤖 AI Search (Flexible)"])
     
-    st.markdown("---")
-    
-    # PHASE 1.1: Natural Language Search (Genie)
-    if search_type == "🔍 Natural Language (Genie)":
-        st.markdown("### 💬 Ask a Question About PAs")
-        st.caption("Use natural language to query the prior authorizations database")
+    # Tab 1: Quick Lookup using UC Functions
+    with tab1:
+        st.markdown("### 🎯 Member ID Lookup")
+        st.caption("Fast, structured queries - returns results in < 1 second")
         
+        # Search interface
         col1, col2 = st.columns([3, 1])
-        with col1:
-            search_query = st.text_input(
-                "Your question:",
-                placeholder="e.g., Show me approved PAs for member 1001, or Recent high-cost procedures",
-                label_visibility="collapsed"
-            )
-        with col2:
-            search_button = st.button("🔍 Search", type="primary", use_container_width=True)
-        
-        if search_button and search_query:
-            with st.spinner("Querying Genie AI..."):
-                try:
-                    # Enhanced query with explicit instructions
-                    full_query = f"""
-                    Query the {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations table:
-                    {search_query}
-                    
-                    Format results as a clean table showing: pa_id, member_id, procedure_code, 
-                    procedure_description, requested_date, decision, urgency, status
-                    Order by requested_date DESC
-                    Limit to 50 results
-                    """
-                    
-                    result = st.session_state.rtpa_agent.genie_client.query_genie(full_query)
-                    
-                    st.markdown("---")
-                    st.markdown("### 📊 Search Results (from Genie)")
-                    
-                    if result.get('success'):
-                        # Try to display result
-                        result_text = result.get('result', '')
-                        if result_text:
-                            st.markdown(result_text)
-                        else:
-                            st.warning("Genie returned empty results")
-                    else:
-                        st.error(f"Genie query failed: {result.get('error', 'Unknown error')}")
-                        st.info("💡 Try rephrasing your question or use Direct Lookup for specific Member IDs")
-                        
-                except Exception as e:
-                    st.error(f"Search error: {e}")
-                    st.info("💡 Try simpler queries like: 'Show recent PAs' or 'Find approved PAs'")
-        
-        # Example queries
-        st.markdown("---")
-        st.markdown("### 💡 Example Queries")
-        col1, col2, col3 = st.columns(3)
         
         with col1:
-            if st.button("📅 Recent 10 PAs", use_container_width=True):
-                st.session_state.genie_query = "Show the 10 most recent prior authorizations"
-                st.rerun()
-        
-        with col2:
-            if st.button("✅ Approved PAs", use_container_width=True):
-                st.session_state.genie_query = "Show all prior authorizations with status APPROVED"
-                st.rerun()
-        
-        with col3:
-            if st.button("💰 High Cost (>$20K)", use_container_width=True):
-                st.session_state.genie_query = "Show prior authorizations for high-cost procedures"
-                st.rerun()
-        
-        # Auto-trigger if query exists
-        if 'genie_query' in st.session_state and st.session_state.genie_query:
-            query = st.session_state.genie_query
-            del st.session_state.genie_query
-            st.rerun()
-    
-    # PHASE 1.2: Direct Lookup (UC Functions)
-    elif search_type == "📋 Direct Lookup (UC Functions)":
-        st.markdown("### 🎯 Direct Record Lookup")
-        st.caption("Fast, structured queries using Unity Catalog Functions")
-        
-        lookup_col1, lookup_col2, lookup_col3 = st.columns([2, 2, 1])
-        
-        with lookup_col1:
-            lookup_method = st.selectbox(
-                "Lookup By:",
-                ["Member ID", "PA ID (via Genie)", "Recent PAs (via Genie)"],
-                help="UC Functions support Member ID lookup. Other methods use Genie."
+            member_id = st.text_input(
+                "Enter Member ID:",
+                placeholder="e.g., 1001, 1002, 1003",
+                help="Search for all PAs associated with a member",
+                label_visibility="collapsed",
+                key="quick_member_id_input"
             )
         
-        with lookup_col2:
-            if lookup_method == "Member ID":
-                search_value = st.text_input(
-                    "Enter Member ID:",
-                    placeholder="e.g., 1001, 1002, 1003"
-                )
-            elif lookup_method == "PA ID (via Genie)":
-                search_value = st.text_input(
-                    "Enter PA ID:",
-                    placeholder="e.g., PA-001, PA-002"
-                )
-            else:
-                search_value = st.number_input(
-                    "Number of Recent PAs:",
-                    min_value=1,
-                    max_value=100,
-                    value=10
-                )
-        
-        with lookup_col3:
+        with col2:
             st.markdown("<br>", unsafe_allow_html=True)
-            lookup_button = st.button("🔎 Lookup", type="primary", use_container_width=True)
+            search_btn = st.button("🔎 Search", type="primary", use_container_width=True, key="quick_search_btn")
         
-        if lookup_button:
-            with st.spinner("Fetching records..."):
+        # Quick shortcuts
+        st.markdown("**Quick Shortcuts:**")
+        scol1, scol2, scol3, scol4 = st.columns(4)
+        
+        with scol1:
+            if st.button("👤 Member 1001", use_container_width=True, key="quick_1001"):
+                st.session_state.quick_member_id = "1001"
+                st.rerun()
+        with scol2:
+            if st.button("👤 Member 1002", use_container_width=True, key="quick_1002"):
+                st.session_state.quick_member_id = "1002"
+                st.rerun()
+        with scol3:
+            if st.button("👤 Member 1003", use_container_width=True, key="quick_1003"):
+                st.session_state.quick_member_id = "1003"
+                st.rerun()
+        with scol4:
+            if st.button("🔢 Show More IDs", use_container_width=True, key="quick_more"):
+                st.info("Valid Member IDs: 1001-1020")
+        
+        # Handle quick shortcut
+        if 'quick_member_id' in st.session_state:
+            member_id = st.session_state.quick_member_id
+            del st.session_state.quick_member_id
+            search_btn = True
+        
+        # Perform search
+        if search_btn and member_id:
+            with st.spinner(f"Loading PAs for Member {member_id}..."):
                 try:
                     st.markdown("---")
+                    st.markdown(f"### 📊 PAs for Member {member_id}")
                     
-                    if lookup_method == "Member ID" and search_value:
-                        # Use UC Function for member lookup
-                        st.markdown(f"### 📊 PAs for Member {search_value} (from UC Functions)")
-                        
-                        result = st.session_state.rtpa_agent.uc_functions_client.lookup_claims(
-                            member_id=search_value
-                        )
-                        
-                        if result.get('success'):
-                            results_data = result.get('result')
-                            df = display_pa_results_table(results_data, source="UC Functions")
-                            
-                            if df is not None and not df.empty:
-                                # Show member info too
-                                with st.expander("👤 Member Information"):
-                                    member_result = st.session_state.rtpa_agent.uc_functions_client.lookup_member(
-                                        input_id=search_value
-                                    )
-                                    if member_result.get('success'):
-                                        member_data = member_result.get('result')
-                                        if member_data and hasattr(member_data[0], 'text'):
-                                            member_text = member_data[0].text
-                                            member_parsed = json.loads(member_text)
-                                            if 'rows' in member_parsed and member_parsed['rows']:
-                                                row = member_parsed['rows'][0]
-                                                cols = member_parsed['columns']
-                                                member_info = dict(zip(cols, row))
-                                                st.json(member_info)
-                        else:
-                            st.error(f"Lookup failed: {result.get('error', 'Unknown error')}")
-                    
-                    elif lookup_method == "PA ID (via Genie)" and search_value:
-                        # Use Genie for PA ID lookup
-                        st.markdown(f"### 📊 PA Details for {search_value} (from Genie)")
-                        
-                        query = f"SELECT * FROM {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations WHERE pa_id = '{search_value}'"
-                        result = st.session_state.rtpa_agent.genie_client.query_genie(query)
-                        
-                        if result.get('success'):
-                            display_pa_results_table(result, source="Genie")
-                        else:
-                            st.error(f"Lookup failed: {result.get('error')}")
-                    
-                    elif lookup_method == "Recent PAs (via Genie)":
-                        # Use Genie for recent PAs
-                        st.markdown(f"### 📊 {search_value} Most Recent PAs (from Genie)")
-                        
-                        query = f"SELECT * FROM {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations ORDER BY requested_date DESC LIMIT {search_value}"
-                        result = st.session_state.rtpa_agent.genie_client.query_genie(query)
-                        
-                        if result.get('success'):
-                            display_pa_results_table(result, source="Genie")
-                        else:
-                            st.error(f"Lookup failed: {result.get('error')}")
-                    
-                    else:
-                        st.warning("Please enter a search value")
-                        
-                except Exception as e:
-                    st.error(f"Lookup error: {e}")
-                    st.info("💡 Try using Member IDs like: 1001, 1002, 1003")
-        
-        # Quick member shortcuts
-        st.markdown("---")
-        st.markdown("### 👥 Quick Member Lookups")
-        qcol1, qcol2, qcol3, qcol4 = st.columns(4)
-        
-        with qcol1:
-            if st.button("Member 1001", use_container_width=True):
-                st.session_state.direct_lookup = ("Member ID", "1001")
-                st.rerun()
-        with qcol2:
-            if st.button("Member 1002", use_container_width=True):
-                st.session_state.direct_lookup = ("Member ID", "1002")
-                st.rerun()
-        with qcol3:
-            if st.button("Member 1003", use_container_width=True):
-                st.session_state.direct_lookup = ("Member ID", "1003")
-                st.rerun()
-        with qcol4:
-            if st.button("Recent 20 PAs", use_container_width=True):
-                st.session_state.direct_lookup = ("Recent PAs (via Genie)", 20)
-                st.rerun()
-    
-    # PHASE 1.3: Policy Search (Knowledge Assistant)
-    elif search_type == "📚 Policy Search (Knowledge Assistant)":
-        st.markdown("### 📖 Search Clinical Guidelines & Policies")
-        st.caption("Search unstructured policy documents and clinical guidelines")
-        
-        policy_col1, policy_col2 = st.columns([2, 1])
-        
-        with policy_col1:
-            policy_query = st.text_input(
-                "Ask about policies or guidelines:",
-                placeholder="e.g., What are PA requirements for knee replacement?",
-                label_visibility="collapsed"
-            )
-        
-        with policy_col2:
-            procedure_code = st.text_input(
-                "Procedure Code (optional):",
-                placeholder="e.g., 27447"
-            )
-        
-        policy_search_button = st.button("🔍 Search Policies", type="primary", use_container_width=True)
-        
-        if policy_search_button and policy_query:
-            with st.spinner("Searching policy documents..."):
-                try:
-                    st.markdown("---")
-                    
-                    # Enhance query with procedure code if provided
-                    enhanced_query = policy_query
-                    if procedure_code:
-                        enhanced_query = f"{policy_query} for procedure code {procedure_code}"
-                    
-                    # Search Knowledge Assistant
-                    st.markdown("### 📚 Policy Search Results (Knowledge Assistant)")
-                    result = st.session_state.rtpa_agent.knowledge_assistant_client.query_knowledge(
-                        enhanced_query
+                    # Direct UC Function call (this works!)
+                    result = st.session_state.rtpa_agent.uc_functions_client.lookup_claims(
+                        member_id=member_id
                     )
                     
                     if result.get('success'):
-                        policy_result = result.get('result', '')
-                        if 'Error' not in policy_result:
-                            st.markdown(policy_result)
-                        else:
-                            st.warning("Knowledge Assistant returned an error. Trying structured guidelines...")
+                        # Display table
+                        results_data = result.get('result')
+                        df = display_pa_results_table(results_data, source="UC Functions")
+                        
+                        # Member info expansion
+                        if df is not None and not df.empty:
+                            with st.expander("👤 Member Information"):
+                                member_result = st.session_state.rtpa_agent.uc_functions_client.lookup_member(
+                                    input_id=member_id
+                                )
+                                if member_result.get('success'):
+                                    member_data = member_result.get('result')
+                                    if member_data and hasattr(member_data[0], 'text'):
+                                        member_text = member_data[0].text
+                                        member_parsed = json.loads(member_text)
+                                        if 'rows' in member_parsed and member_parsed['rows']:
+                                            row = member_parsed['rows'][0]
+                                            cols = member_parsed['columns']
+                                            member_info = dict(zip(cols, row))
+                                            
+                                            mcol1, mcol2 = st.columns(2)
+                                            with mcol1:
+                                                st.write("**Member ID:**", member_info.get('member_id'))
+                                                st.write("**Name:**", member_info.get('member_name', 'N/A'))
+                                                st.write("**DOB:**", str(member_info.get('date_of_birth', 'N/A')))
+                                            with mcol2:
+                                                st.write("**Plan:**", member_info.get('plan_type', 'N/A'))
+                                                st.write("**Status:**", member_info.get('plan_status', 'N/A'))
+                                                st.write("**Effective:**", str(member_info.get('coverage_effective_date', 'N/A')))
                     else:
-                        st.warning("Knowledge Assistant unavailable")
-                    
-                    # Also check structured guidelines if procedure code provided
-                    if procedure_code:
-                        st.markdown("---")
-                        st.markdown("### 📋 Structured Clinical Guideline (UC Functions)")
-                        
-                        guideline_result = st.session_state.rtpa_agent.uc_functions_client.get_clinical_guideline(
-                            procedure_code=procedure_code
-                        )
-                        
-                        if guideline_result.get('success'):
-                            guideline_data = guideline_result.get('result')
-                            if guideline_data and hasattr(guideline_data[0], 'text'):
-                                guideline_text = guideline_data[0].text
-                                if "<Empty output>" not in guideline_text:
-                                    parsed_guideline = json.loads(guideline_text)
-                                    if 'rows' in parsed_guideline and parsed_guideline['rows']:
-                                        st.success(f"Found guideline for procedure {procedure_code}")
-                                        st.json(parsed_guideline)
-                                    else:
-                                        st.info(f"No structured guideline found for procedure {procedure_code}")
-                                else:
-                                    st.info(f"No guideline data available for procedure {procedure_code}")
+                        st.error(f"❌ Lookup failed: {result.get('error', 'Unknown error')}")
+                        st.info("💡 Try a different Member ID (e.g., 1001, 1002, 1003)")
                         
                 except Exception as e:
-                    st.error(f"Policy search error: {e}")
-                    st.info("💡 Try general questions like: 'What procedures require PA?' or 'PA requirements for surgery'")
-        
-        # Example policy queries
-        st.markdown("---")
-        st.markdown("### 💡 Example Policy Questions")
-        
-        pcol1, pcol2, pcol3 = st.columns(3)
-        
-        with pcol1:
-            if st.button("PA Requirements Overview", use_container_width=True):
-                st.session_state.policy_query = "What are the general prior authorization requirements?"
-                st.rerun()
-        
-        with pcol2:
-            if st.button("High-Cost Procedures", use_container_width=True):
-                st.session_state.policy_query = "What procedures require PA due to high cost?"
-                st.rerun()
-        
-        with pcol3:
-            if st.button("Emergency Procedures", use_container_width=True):
-                st.session_state.policy_query = "What is the policy for emergency procedure authorizations?"
-                st.rerun()
+                    st.error(f"❌ Search error: {e}")
+                    st.info("💡 Valid Member IDs: 1001-1020")
     
-    # Sample data reference
+    # Tab 2: AI Search using Agent
+    with tab2:
+        st.markdown("### 🤖 AI-Powered Search")
+        st.caption("Ask questions in natural language - AI will automatically use the best tools (Genie, UC Functions, Knowledge Assistant)")
+        
+        # Search input
+        ai_query = st.text_area(
+            "Ask a question about Prior Authorizations:",
+            placeholder="e.g., Show me all approved PAs for member 1001 from the last month\nOr: What are the PA requirements for knee replacement surgery?",
+            height=80,
+            key="ai_pa_query"
+        )
+        
+        col1, col2 = st.columns([1, 4])
+        with col1:
+            ai_search_btn = st.button("🤖 AI Search", type="primary", use_container_width=True, key="ai_search_btn")
+        with col2:
+            if ai_search_btn:
+                st.caption("🔧 AI will automatically use: Genie (analytics), UC Functions (data), or Knowledge Assistant (policies)")
+        
+        if ai_search_btn and ai_query:
+            with st.spinner("🤖 AI analyzing your request and selecting the best tools..."):
+                try:
+                    # Use the agent's chat method (THIS IS THE KEY!)
+                    response = st.session_state.rtpa_agent.chat(ai_query)
+                    
+                    st.markdown("---")
+                    st.markdown("### 📊 AI Search Results")
+                    
+                    # Display response
+                    st.markdown(response)
+                    
+                    # Show which tools were used
+                    if "Genie" in response or "genie" in response.lower():
+                        st.success("✅ Used Genie for analytics")
+                    if "UC Functions" in response or "database" in response.lower():
+                        st.success("✅ Used UC Functions for data lookup")
+                    if "Knowledge Assistant" in response or "policy" in response.lower():
+                        st.success("✅ Used Knowledge Assistant for policy search")
+                    
+                except Exception as e:
+                    st.error(f"❌ AI Search error: {e}")
+                    st.info("💡 Try rephrasing your question or use Quick Lookup for simple member searches")
+        
+        # Example questions
+        st.markdown("---")
+        st.markdown("### 💡 Example Questions You Can Ask")
+        
+        example_col1, example_col2, example_col3 = st.columns(3)
+        
+        with example_col1:
+            st.markdown("**📊 Data Queries:**")
+            if st.button("Show PAs for member 1001", use_container_width=True, key="ex1"):
+                st.session_state.ai_pa_query = "Show me all prior authorizations for member ID 1001"
+                st.rerun()
+            if st.button("Find approved PAs", use_container_width=True, key="ex2"):
+                st.session_state.ai_pa_query = "Show me all approved prior authorizations from the prior_authorizations table"
+                st.rerun()
+        
+        with example_col2:
+            st.markdown("**💰 Analysis:**")
+            if st.button("High-cost procedures", use_container_width=True, key="ex3"):
+                st.session_state.ai_pa_query = "Show me high-cost procedures that are pending review"
+                st.rerun()
+            if st.button("Approval rate by procedure", use_container_width=True, key="ex4"):
+                st.session_state.ai_pa_query = "What is the approval rate for different procedure codes?"
+                st.rerun()
+        
+        with example_col3:
+            st.markdown("**📚 Policy Questions:**")
+            if st.button("PA requirements", use_container_width=True, key="ex5"):
+                st.session_state.ai_pa_query = "What are the prior authorization requirements for knee replacement surgery?"
+                st.rerun()
+            if st.button("Emergency procedures", use_container_width=True, key="ex6"):
+                st.session_state.ai_pa_query = "What is the policy for emergency procedure authorizations?"
+                st.rerun()
+        
+        # Help section
+        with st.expander("ℹ️ How AI Search Works"):
+            st.markdown("""
+            **The AI assistant automatically:**
+            1. Understands your question
+            2. Decides which tool(s) to use:
+               - **Genie**: For complex analytics and natural language SQL queries
+               - **UC Functions**: For fast, structured data lookups
+               - **Knowledge Assistant**: For policy and guideline questions
+            3. Executes the appropriate queries
+            4. Formats and presents the results
+            
+            **Tips for best results:**
+            - Be specific: "Show PAs for member 1001" vs "Show PAs"
+            - Mention time ranges: "from last month" or "in 2024"
+            - Ask about policies: "What are the requirements for..."
+            - Use procedure names or codes: "knee replacement" or "27447"
+            """)
+    
+    # Overall help section
     st.markdown("---")
-    with st.expander("📋 Quick Reference: Available Data"):
-        ref_col1, ref_col2, ref_col3 = st.columns(3)
+    with st.expander("📋 Quick Reference & Help"):
+        ref_col1, ref_col2 = st.columns(2)
         
         with ref_col1:
             st.markdown("""
+            **When to use Quick Lookup:**
+            - You know the Member ID
+            - You want fast results (< 1 second)
+            - You need downloadable CSV
+            - Simple, straightforward queries
+            
             **Sample Member IDs:**
-            - 1001, 1002, 1003
-            - 1004, 1005, 1006
-            - Up to 1020
+            - 1001, 1002, 1003 (active members)
+            - 1004-1020 (additional members)
             """)
         
         with ref_col2:
             st.markdown("""
-            **Sample PA IDs:**
-            - PA-001 to PA-050
+            **When to use AI Search:**
+            - Complex questions or analysis
+            - Natural language queries
+            - Policy or guideline questions
+            - Don't know exact Member ID
+            - Want AI to choose best data source
             
-            **Status Values:**
-            - APPROVED
-            - PENDING_REVIEW / REVIEW_REQUIRED
-            - DENIED
-            """)
-        
-        with ref_col3:
-            st.markdown("""
-            **Common Procedures:**
-            - 99213: Office Visit
-            - 27447: Knee Replacement
-            - 92928: Cardiac Cath
-            - 73721: MRI Knee
+            **AI can answer:**
+            - "Show approved PAs from last week"
+            - "What procedures cost over $20K?"
+            - "PA requirements for surgery"
             """)
 
 if __name__ == "__main__":
