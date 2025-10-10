@@ -405,13 +405,87 @@ def create_pa_analytics_tab():
     """Tab for PA analytics dashboard"""
     st.header("PA Analytics Dashboard")
     
-    # Auto-load analytics on first visit
+    # Initialize date range in session state if not exists
+    if 'analytics_start_date' not in st.session_state:
+        st.session_state.analytics_start_date = datetime(2024, 1, 1)  # Default to where sample data exists
+    if 'analytics_end_date' not in st.session_state:
+        st.session_state.analytics_end_date = datetime.now()
+    
+    # Date range selector UI
+    st.markdown("### 📅 Select Date Range")
+    col1, col2, col3 = st.columns([2, 2, 1])
+    
+    with col1:
+        start_date_input = st.date_input(
+            "Start Date",
+            value=st.session_state.analytics_start_date,
+            help="Select start date for analytics"
+        )
+    
+    with col2:
+        end_date_input = st.date_input(
+            "End Date", 
+            value=st.session_state.analytics_end_date,
+            help="Select end date for analytics"
+        )
+    
+    with col3:
+        st.markdown("<br>", unsafe_allow_html=True)
+        if st.button("📊 Load", type="primary", use_container_width=True):
+            st.session_state.analytics_start_date = start_date_input
+            st.session_state.analytics_end_date = end_date_input
+            if 'pa_analytics_data' in st.session_state:
+                del st.session_state.pa_analytics_data
+            if 'analytics_loaded' in st.session_state:
+                del st.session_state.analytics_loaded
+            st.rerun()
+    
+    # Quick preset buttons
+    col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        if st.button("📅 Last 30 Days", use_container_width=True):
+            st.session_state.analytics_start_date = datetime.now() - timedelta(days=30)
+            st.session_state.analytics_end_date = datetime.now()
+            if 'pa_analytics_data' in st.session_state:
+                del st.session_state.pa_analytics_data
+            st.rerun()
+    with col2:
+        if st.button("📅 Last 90 Days", use_container_width=True):
+            st.session_state.analytics_start_date = datetime.now() - timedelta(days=90)
+            st.session_state.analytics_end_date = datetime.now()
+            if 'pa_analytics_data' in st.session_state:
+                del st.session_state.pa_analytics_data
+            st.rerun()
+    with col3:
+        if st.button("📅 This Year", use_container_width=True):
+            st.session_state.analytics_start_date = datetime(datetime.now().year, 1, 1)
+            st.session_state.analytics_end_date = datetime.now()
+            if 'pa_analytics_data' in st.session_state:
+                del st.session_state.pa_analytics_data
+            st.rerun()
+    with col4:
+        if st.button("📅 All Time", use_container_width=True):
+            st.session_state.analytics_start_date = datetime(2020, 1, 1)
+            st.session_state.analytics_end_date = datetime.now()
+            if 'pa_analytics_data' in st.session_state:
+                del st.session_state.pa_analytics_data
+            st.rerun()
+    
+    st.markdown("---")
+    
+    # Use the session state dates
+    start_date_str = st.session_state.analytics_start_date.strftime('%Y-%m-%d')
+    end_date_str = st.session_state.analytics_end_date.strftime('%Y-%m-%d')
+    
+    st.caption(f"📊 Analyzing PAs from **{start_date_str}** to **{end_date_str}**")
+    
+    # Auto-load analytics on first visit or when dates change
     if 'pa_analytics_data' not in st.session_state:
-        with st.spinner("Loading PA analytics..."):
+        with st.spinner(f"Loading PA analytics for {start_date_str} to {end_date_str}..."):
             try:
                 result = st.session_state.rtpa_agent.uc_functions_client.get_pa_analytics(
-                    start_date=(datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d'),
-                    end_date=datetime.now().strftime('%Y-%m-%d')
+                    start_date=start_date_str,
+                    end_date=end_date_str
                 )
                 
                 # Extract the actual result from the response dict
@@ -664,6 +738,152 @@ def create_pa_analytics_tab():
 - Speed: **100x** faster than manual
 - Cost: **90%** reduction
             """)
+        
+        # Add visualizations
+        st.markdown("---")
+        st.markdown("### 📈 Visual Insights")
+        
+        # Import plotly if needed
+        try:
+            import plotly.express as px
+            import plotly.graph_objects as go
+            import pandas as pd
+            
+            viz_col1, viz_col2 = st.columns(2)
+            
+            with viz_col1:
+                # Decision breakdown pie chart
+                st.markdown("#### Decision Distribution")
+                
+                chart_data = pd.DataFrame({
+                    'Status': ['Approved', 'Pending Review', 'Denied'],
+                    'Count': [approved, pending, denied]
+                })
+                
+                # Filter out zero values
+                chart_data = chart_data[chart_data['Count'] > 0]
+                
+                if len(chart_data) > 0:
+                    fig = px.pie(
+                        chart_data, 
+                        values='Count', 
+                        names='Status',
+                        color='Status',
+                        color_discrete_map={
+                            'Approved': '#22c55e',
+                            'Pending Review': '#f59e0b', 
+                            'Denied': '#ef4444'
+                        },
+                        hole=0.4  # Donut chart
+                    )
+                    fig.update_traces(
+                        textposition='inside', 
+                        textinfo='percent+label',
+                        hovertemplate='<b>%{label}</b><br>Count: %{value}<br>Percentage: %{percent}<extra></extra>'
+                    )
+                    fig.update_layout(
+                        showlegend=True,
+                        height=350,
+                        margin=dict(t=20, b=20, l=20, r=20)
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                else:
+                    st.info("No decision data to visualize")
+            
+            with viz_col2:
+                # Approval rate gauge
+                st.markdown("#### Approval Rate")
+                
+                approval_rate_viz = (approved / total * 100) if total > 0 else 0
+                
+                fig = go.Figure(go.Indicator(
+                    mode="gauge+number+delta",
+                    value=approval_rate_viz,
+                    domain={'x': [0, 1], 'y': [0, 1]},
+                    title={'text': "Approval %", 'font': {'size': 18}},
+                    delta={'reference': 85, 'increasing': {'color': "#22c55e"}, 'decreasing': {'color': "#ef4444"}},
+                    number={'suffix': "%", 'font': {'size': 40}},
+                    gauge={
+                        'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#666"},
+                        'bar': {'color': "#22c55e" if approval_rate_viz >= 85 else "#f59e0b"},
+                        'bgcolor': "white",
+                        'borderwidth': 2,
+                        'bordercolor': "#ddd",
+                        'steps': [
+                            {'range': [0, 50], 'color': '#fee2e2'},
+                            {'range': [50, 75], 'color': '#fef3c7'},
+                            {'range': [75, 100], 'color': '#d1fae5'}
+                        ],
+                        'threshold': {
+                            'line': {'color': "#666", 'width': 2},
+                            'thickness': 0.75,
+                            'value': 90
+                        }
+                    }
+                ))
+                fig.update_layout(
+                    height=350,
+                    margin=dict(t=50, b=20, l=20, r=20)
+                )
+                st.plotly_chart(fig, use_container_width=True)
+            
+            # Key Insights Summary
+            st.markdown("---")
+            st.markdown("### 💡 Key Insights")
+            
+            insight_col1, insight_col2, insight_col3 = st.columns(3)
+            
+            with insight_col1:
+                if approval_rate_viz >= 90:
+                    st.success(f"""
+                    **🎯 Excellent Approval Rate**
+                    
+                    Your approval rate of {approval_rate_viz:.1f}% exceeds the 90% target, indicating effective PA processing.
+                    """)
+                elif approval_rate_viz >= 75:
+                    st.info(f"""
+                    **✅ Good Approval Rate**
+                    
+                    Approval rate of {approval_rate_viz:.1f}% is within acceptable range. Consider reviewing denied cases.
+                    """)
+                else:
+                    st.warning(f"""
+                    **⚠️ Low Approval Rate**
+                    
+                    Approval rate of {approval_rate_viz:.1f}% is below target. Review criteria and processes.
+                    """)
+            
+            with insight_col2:
+                if avg_time < 5:
+                    st.success(f"""
+                    **⚡ Fast Processing**
+                    
+                    Average decision time of {avg_time:.2f}s enables real-time PA approvals and excellent patient experience.
+                    """)
+                else:
+                    st.info(f"""
+                    **⏱️ Processing Time**
+                    
+                    Average decision time: {avg_time:.2f}s. Still faster than manual review (avg 15-30 min).
+                    """)
+            
+            with insight_col3:
+                if cost_savings > 1000:
+                    st.success(f"""
+                    **💰 Significant Savings**
+                    
+                    Total cost savings of ${cost_savings:,.2f} demonstrates strong ROI from automation.
+                    """)
+                else:
+                    st.info(f"""
+                    **💵 Cost Savings**
+                    
+                    ${cost_savings:,.2f} saved through automated processing ($35/PA average).
+                    """)
+                    
+        except ImportError:
+            st.warning("📊 Install plotly for advanced visualizations: `pip install plotly`")
+        
     else:
         st.info("No analytics data available. Please check your connection.")
     
