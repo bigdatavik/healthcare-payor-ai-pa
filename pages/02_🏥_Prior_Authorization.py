@@ -7,6 +7,7 @@ import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
 import json
+import re
 from typing import Dict, List, Any
 
 # Import configuration
@@ -21,9 +22,9 @@ from config import (
 )
 
 # Import MCP clients
-from mcp_genie_client import get_genie_mcp_client
-from mcp_uc_functions_client import get_uc_functions_mcp_client
-from mcp_knowledge_assistant_client import get_knowledge_assistant_mcp_client
+from mcp_genie_client import get_genie_mcp_client, create_genie_tool_for_langchain
+from mcp_uc_functions_client import get_uc_functions_mcp_client, create_uc_functions_tools_for_langchain
+from mcp_knowledge_assistant_client import get_knowledge_assistant_mcp_client, create_knowledge_assistant_tool_for_langchain
 
 # Databricks imports
 from databricks.sdk import WorkspaceClient
@@ -36,6 +37,10 @@ class RTPAAgent:
         self.genie_client = None
         self.uc_functions_client = None
         self.knowledge_assistant_client = None
+        self.tools = []
+        self.llm_client = None
+        self.tool_map = {}
+        self.memory = []
         self._setup()
     
     def _setup(self):
@@ -50,8 +55,219 @@ class RTPAAgent:
             self.genie_client = get_genie_mcp_client()
             self.uc_functions_client = get_uc_functions_mcp_client()
             self.knowledge_assistant_client = get_knowledge_assistant_mcp_client(self.workspace_client)
+            
+            # Setup tools and agent for chat functionality
+            self._setup_tools()
+            self._setup_agent()
         except Exception as e:
             st.error(f"Error setting up clients: {e}")
+    
+    def _setup_tools(self):
+        """Setup tools from MCP servers"""
+        self.tools = []
+        
+        try:
+            # Add Genie MCP tool
+            if self.genie_client:
+                if self.genie_client.mcp_client:
+                    genie_tool = create_genie_tool_for_langchain(self.genie_client)
+                    self.tools.append(genie_tool)
+            
+            # Add UC Functions MCP tools
+            if self.uc_functions_client and self.uc_functions_client.mcp_client:
+                uc_tools = create_uc_functions_tools_for_langchain(self.uc_functions_client)
+                self.tools.extend(uc_tools)
+            
+            # Add Knowledge Assistant tool
+            if self.knowledge_assistant_client and self.knowledge_assistant_client.knowledge_client:
+                knowledge_tool = create_knowledge_assistant_tool_for_langchain(self.knowledge_assistant_client)
+                self.tools.append(knowledge_tool)
+                
+        except Exception as e:
+            # Silent fail - tools will be empty but direct calls still work
+            pass
+    
+    def _setup_agent(self):
+        """Setup a simple agent with MCP tools"""
+        try:
+            if not self.tools:
+                # No tools available, but that's ok - direct calls will still work
+                return
+            
+            # Create LLM client
+            self.llm_client = self.workspace_client.serving_endpoints.get_open_ai_client()
+            
+            # Create tool mapping
+            self.tool_map = {tool.name: tool for tool in self.tools}
+            
+            # Initialize memory
+            self.memory = []
+            
+        except Exception as e:
+            # Silent fail - agent won't work but direct calls will
+            pass
+    
+    def _clean_response_content(self, content: str) -> str:
+        """Clean up response content to remove technical clutter"""
+        # Remove function call tags
+        content = re.sub(r'<function=.*?>\{.*?\}</function>', '', content)
+        content = re.sub(r'<function_output>', '', content)
+        content = re.sub(r'</function_output>', '', content)
+        
+        # Remove duplicate sections
+        lines = content.split('\n')
+        cleaned_lines = []
+        seen_sections = set()
+        
+        for line in lines:
+            # Skip empty lines and technical markers
+            if not line.strip() or line.strip().startswith('<') or 'function=' in line:
+                continue
+                
+            # Skip duplicate table headers
+            if 'Claim ID' in line and 'Member ID' in line and 'Provider ID' in line:
+                if 'table_header' in seen_sections:
+                    continue
+                seen_sections.add('table_header')
+            
+            # Skip duplicate explanations
+            if 'However, since the previous output was empty' in line:
+                continue
+            if 'I hope this alternative result helps' in line:
+                continue
+            if 'Please note that the claim amounts are subject to audit' in line:
+                continue
+                
+            cleaned_lines.append(line)
+        
+        # Join lines and clean up extra whitespace
+        cleaned_content = '\n'.join(cleaned_lines)
+        cleaned_content = re.sub(r'\n\s*\n\s*\n', '\n\n', cleaned_content)  # Remove multiple newlines
+        cleaned_content = cleaned_content.strip()
+        
+        return cleaned_content
+    
+    def chat(self, user_input: str) -> str:
+        """Enhanced chat with MCP tools"""
+        try:
+            if not self.llm_client:
+                return "Agent not initialized. Please try using Quick Lookup instead."
+            
+            # Convert tools to OpenAI format
+            openai_tools = []
+            for tool in self.tools:
+                tool_spec = {
+                    "type": "function",
+                    "function": {
+                        "name": tool.name,
+                        "description": tool.description,
+                        "parameters": tool.args_schema.model_json_schema() if hasattr(tool.args_schema, 'model_json_schema') else {}
+                    }
+                }
+                openai_tools.append(tool_spec)
+            
+            # Prepare messages
+            messages = [{"role": "system", "content": """You are a helpful AI assistant for healthcare prior authorization operations. 
+            When responding to users:
+            1. Show only the final, clean results
+            2. Do not display technical function calls or internal processing details
+            3. Present data in a clear, readable format
+            4. Avoid duplicate information or redundant explanations
+            5. Be concise and professional
+            Use the available tools to help users with prior authorization inquiries, member information, and clinical guidelines."""}]
+            
+            # Add conversation history
+            for msg in self.memory[-10:]:  # Keep last 10 messages
+                messages.append(msg)
+            
+            # Add current user message
+            messages.append({"role": "user", "content": user_input})
+            
+            # Call LLM with tools
+            response = self.llm_client.chat.completions.create(
+                model=AI_MODEL_NAME,
+                messages=messages,
+                tools=openai_tools,
+                tool_choice="auto"
+            )
+            
+            message = response.choices[0].message
+            
+            # Handle tool calls
+            if message.tool_calls:
+                # Add assistant message to memory
+                self.memory.append({"role": "assistant", "content": message.content, "tool_calls": message.tool_calls})
+                
+                # Execute tool calls
+                tool_results = []
+                for tool_call in message.tool_calls:
+                    tool_name = tool_call.function.name
+                    tool_args = json.loads(tool_call.function.arguments)
+                    
+                    if tool_name in self.tool_map:
+                        try:
+                            tool = self.tool_map[tool_name]
+                            result = tool._run(**tool_args)
+                            tool_results.append({
+                                "tool_call_id": tool_call.id,
+                                "role": "tool",
+                                "name": tool_name,
+                                "content": result
+                            })
+                        except Exception as e:
+                            # Show user-friendly error messages based on tool type
+                            if "uc_functions" in tool_name.lower():
+                                error_msg = f"Unable to find data in UC Functions database. Trying alternative data sources..."
+                            elif "genie" in tool_name.lower():
+                                error_msg = f"Genie analysis unavailable. Trying other methods..."
+                            else:
+                                error_msg = f"Tool temporarily unavailable. Trying alternative approach..."
+                            
+                            tool_results.append({
+                                "tool_call_id": tool_call.id,
+                                "role": "tool", 
+                                "name": tool_name,
+                                "content": error_msg
+                            })
+                    else:
+                        tool_results.append({
+                            "tool_call_id": tool_call.id,
+                            "role": "tool",
+                            "name": tool_name,
+                            "content": f"Tool {tool_name} not found"
+                        })
+                
+                # Add tool results to conversation
+                messages.extend(tool_results)
+                
+                # Get final response
+                final_response = self.llm_client.chat.completions.create(
+                    model=AI_MODEL_NAME,
+                    messages=messages
+                )
+                
+                final_content = final_response.choices[0].message.content
+                
+                # Clean up the response to remove technical clutter
+                final_content = self._clean_response_content(final_content)
+                
+                # Add success message if Genie was used successfully
+                successful_tools = [result for result in tool_results if "genie" in result.get("name", "").lower() and "error" not in str(result.get("content", "")).lower()]
+                if successful_tools:
+                    final_content = f"✅ Found the answer using Genie AI analysis:\n\n{final_content}"
+                
+                # Add to memory
+                self.memory.extend(tool_results)
+                self.memory.append({"role": "assistant", "content": final_content})
+                
+                return final_content
+            else:
+                # No tool calls, return direct response
+                self.memory.append({"role": "assistant", "content": message.content})
+                return message.content
+                
+        except Exception as e:
+            return f"I apologize, but I encountered an error: {str(e)}. Please try rephrasing your question or use Quick Lookup for simple member searches."
 
 def main():
     st.set_page_config(page_title="Prior Authorization", page_icon="🏥", layout="wide")
@@ -1119,35 +1335,24 @@ def create_pa_lookup_tab():
         # Example questions
         st.markdown("---")
         st.markdown("### 💡 Example Questions You Can Ask")
+        st.caption("Copy and paste these questions into the search box above")
         
         example_col1, example_col2, example_col3 = st.columns(3)
         
         with example_col1:
             st.markdown("**📊 Data Queries:**")
-            if st.button("Show PAs for member 1001", use_container_width=True, key="ex1"):
-                st.session_state.ai_pa_query = "Show me all prior authorizations for member ID 1001"
-                st.rerun()
-            if st.button("Find approved PAs", use_container_width=True, key="ex2"):
-                st.session_state.ai_pa_query = "Show me all approved prior authorizations from the prior_authorizations table"
-                st.rerun()
+            st.code("Show me all prior authorizations for member ID 1001", language="text")
+            st.code("Show me all approved prior authorizations from the prior_authorizations table", language="text")
         
         with example_col2:
             st.markdown("**💰 Analysis:**")
-            if st.button("High-cost procedures", use_container_width=True, key="ex3"):
-                st.session_state.ai_pa_query = "Show me high-cost procedures that are pending review"
-                st.rerun()
-            if st.button("Approval rate by procedure", use_container_width=True, key="ex4"):
-                st.session_state.ai_pa_query = "What is the approval rate for different procedure codes?"
-                st.rerun()
+            st.code("Show me high-cost procedures that are pending review", language="text")
+            st.code("What is the approval rate for different procedure codes?", language="text")
         
         with example_col3:
             st.markdown("**📚 Policy Questions:**")
-            if st.button("PA requirements", use_container_width=True, key="ex5"):
-                st.session_state.ai_pa_query = "What are the prior authorization requirements for knee replacement surgery?"
-                st.rerun()
-            if st.button("Emergency procedures", use_container_width=True, key="ex6"):
-                st.session_state.ai_pa_query = "What is the policy for emergency procedure authorizations?"
-                st.rerun()
+            st.code("What are the prior authorization requirements for knee replacement surgery?", language="text")
+            st.code("What is the policy for emergency procedure authorizations?", language="text")
         
         # Help section
         with st.expander("ℹ️ How AI Search Works"):
