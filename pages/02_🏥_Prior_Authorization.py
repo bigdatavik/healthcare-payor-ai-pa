@@ -923,7 +923,7 @@ Cost: 25000""", language=None)
 - Valid for 90 days from approval date
                         """)
                     elif final_decision == "PENDING_REVIEW":
-                    st.info("""
+                        st.info("""
 **⏸️ PENDING REVIEW - Clinical Review Required**
 - Case meets clinical criteria but requires peer review
 - Will be assigned to appropriate specialist reviewer
