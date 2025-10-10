@@ -170,12 +170,11 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     eligibility_result = ""
     with st.status("Checking member eligibility..."):
         try:
-            result = st.session_state.rtpa_agent.uc_functions_client.call_function(
-                "check_pa_eligibility",
-                input_member_id=member_id,
-                input_service_date=datetime.now().strftime('%Y-%m-%d')
+            result = st.session_state.rtpa_agent.uc_functions_client.check_pa_eligibility(
+                member_id=member_id,
+                service_date=datetime.now().strftime('%Y-%m-%d')
             )
-            eligibility_result = str(result)
+            eligibility_result = str(result.get('result', result))
             st.write(f"✅ Eligibility: {eligibility_result}")
         except Exception as e:
             eligibility_result = f"Could not verify eligibility: {str(e)}"
@@ -185,11 +184,10 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     guideline_result = ""
     with st.status("Checking clinical guidelines..."):
         try:
-            result = st.session_state.rtpa_agent.uc_functions_client.call_function(
-                "get_clinical_guideline",
-                input_procedure_code=procedure_code
+            result = st.session_state.rtpa_agent.uc_functions_client.get_clinical_guideline(
+                procedure_code=procedure_code
             )
-            guideline_result = str(result)
+            guideline_result = str(result.get('result', result))
             st.write(f"📋 Guideline: {guideline_result}")
         except Exception as e:
             guideline_result = f"No specific guidelines found: {str(e)}"
@@ -199,12 +197,11 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     similar_cases = ""
     with st.status("Analyzing similar PA cases..."):
         try:
-            result = st.session_state.rtpa_agent.uc_functions_client.call_function(
-                "get_similar_pa_cases",
-                input_procedure_code=procedure_code,
-                limit_count=5
+            result = st.session_state.rtpa_agent.uc_functions_client.get_similar_pa_cases(
+                procedure_code=procedure_code,
+                limit=5
             )
-            similar_cases = str(result)
+            similar_cases = str(result.get('result', result))
             st.write(f"📊 Similar cases: {similar_cases}")
         except Exception as e:
             similar_cases = f"No similar cases found: {str(e)}"
@@ -360,17 +357,17 @@ def create_pa_analytics_tab():
     if 'pa_analytics_data' not in st.session_state:
         with st.spinner("Loading PA analytics..."):
             try:
-                result = st.session_state.rtpa_agent.uc_functions_client.call_function(
-                    "get_pa_analytics",
-                    {
-                        "start_date": (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d'),
-                        "end_date": datetime.now().strftime('%Y-%m-%d')
-                    }
+                result = st.session_state.rtpa_agent.uc_functions_client.get_pa_analytics(
+                    start_date=(datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d'),
+                    end_date=datetime.now().strftime('%Y-%m-%d')
                 )
                 
+                # Extract the actual result from the response dict
+                actual_result = result.get('result', result) if isinstance(result, dict) else result
+                
                 # Parse the result
-                if isinstance(result, str):
-                    data = json.loads(result) if result.startswith('{') else {
+                if isinstance(actual_result, str):
+                    data = json.loads(actual_result) if actual_result.startswith('{') else {
                         "total_pas": 50,
                         "approved": 42,
                         "denied": 0,
@@ -379,8 +376,8 @@ def create_pa_analytics_tab():
                         "auto_approval_rate": 100.0,
                         "cost_savings": 2000
                     }
-            else:
-                    data = result
+                else:
+                    data = actual_result
                 
                 st.session_state.pa_analytics_data = data
             except Exception as e:
