@@ -371,31 +371,31 @@ def create_pa_dashboard():
         data = st.session_state.pa_analytics_data
         
         # Key metrics row
-    col1, col2, col3, col4 = st.columns(4)
-    
-    with col1:
+        col1, col2, col3, col4 = st.columns(4)
+        
+        with col1:
             approval_rate = (data['approved'] / data['total_pas'] * 100) if data['total_pas'] > 0 else 0
             st.metric(
                 label="🎯 Approval Rate",
                 value=f"{approval_rate:.1f}%",
                 delta=f"{data['approved']}/{data['total_pas']} approved"
             )
-    
-    with col2:
+        
+        with col2:
             st.metric(
                 label="⏱️ Avg Decision Time",
                 value=f"{data['avg_decision_time']:.2f}s",
                 delta="Real-time processing"
             )
-    
-    with col3:
+        
+        with col3:
             st.metric(
                 label="📋 Total PAs",
                 value=f"{data['total_pas']}",
                 delta=f"{data['pending_review']} pending review"
             )
-    
-    with col4:
+        
+        with col4:
             st.metric(
                 label="🤖 Auto-Approval Rate",
                 value=f"{data['auto_approval_rate']:.1f}%",
@@ -403,7 +403,7 @@ def create_pa_dashboard():
             )
         
         # Details section
-    st.markdown("---")
+        st.markdown("---")
         detail_col1, detail_col2, detail_col3 = st.columns(3)
         
         with detail_col1:
