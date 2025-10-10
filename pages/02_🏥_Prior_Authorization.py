@@ -46,12 +46,10 @@ class RTPAAgent:
             else:
                 self.workspace_client = WorkspaceClient(profile=DATABRICKS_PROFILE)
             
-            self.genie_client = get_genie_mcp_client(self.workspace_client, GENIE_SPACE_ID)
-            self.uc_functions_client = get_uc_functions_mcp_client(self.workspace_client)
-            self.knowledge_assistant_client = get_knowledge_assistant_mcp_client(
-                self.workspace_client, 
-                KNOWLEDGE_ASSISTANT_ENDPOINT_ID
-            )
+            # Initialize MCP clients - they handle their own workspace client setup
+            self.genie_client = get_genie_mcp_client()
+            self.uc_functions_client = get_uc_functions_mcp_client()
+            self.knowledge_assistant_client = get_knowledge_assistant_mcp_client(self.workspace_client)
         except Exception as e:
             st.error(f"Error setting up clients: {e}")
 
