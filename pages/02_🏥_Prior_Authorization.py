@@ -1003,8 +1003,8 @@ Cost: 25000""", language=None)
                 result = st.session_state.rtpa_agent.search(query, "lookup")
                 
                 st.markdown("### 📊 Search Results")
-            st.markdown(result)
-    
+                st.markdown(result)
+                
                 # Add helpful tips
                 with st.expander("💡 Tips for Better Searches"):
                     st.markdown("""
