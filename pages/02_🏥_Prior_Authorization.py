@@ -507,35 +507,50 @@ def create_pa_analytics_tab():
                 "cost_savings": 0
             }
         
-        # Key metrics row
+        # Key metrics row - Get values safely
+        total_pas = data.get('total_pas', 0) or 0
+        approved = data.get('approved', 0) or 0
+        pending_review = data.get('pending_review', 0) or 0
+        avg_decision_time = data.get('avg_decision_time', 0) or 0
+        auto_approval_rate = data.get('auto_approval_rate', 0) or 0
+        
+        # Check if we have any data
+        if total_pas == 0:
+            st.info("""
+            📊 **No PA data available yet**
+            
+            Submit some PA requests using the "Submit PA" tab to see analytics here!
+            """)
+            return
+        
         col1, col2, col3, col4 = st.columns(4)
         
         with col1:
-            approval_rate = (data['approved'] / data['total_pas'] * 100) if data['total_pas'] > 0 else 0
+            approval_rate = (approved / total_pas * 100) if total_pas > 0 else 0
             st.metric(
                 label="🎯 Approval Rate",
                 value=f"{approval_rate:.1f}%",
-                delta=f"{data['approved']}/{data['total_pas']} approved"
+                delta=f"{approved}/{total_pas} approved"
             )
         
         with col2:
             st.metric(
                 label="⏱️ Avg Decision Time",
-                value=f"{data['avg_decision_time']:.2f}s",
+                value=f"{avg_decision_time:.2f}s",
                 delta="Real-time processing"
             )
         
         with col3:
             st.metric(
                 label="📋 Total PAs",
-                value=f"{data['total_pas']}",
-                delta=f"{data['pending_review']} pending review"
+                value=f"{total_pas}",
+                delta=f"{pending_review} pending review"
             )
         
         with col4:
             st.metric(
                 label="🤖 Auto-Approval Rate",
-                value=f"{data['auto_approval_rate']:.1f}%",
+                value=f"{auto_approval_rate:.1f}%",
                 delta="<30 sec decisions"
             )
         
@@ -544,27 +559,41 @@ def create_pa_analytics_tab():
         detail_col1, detail_col2, detail_col3 = st.columns(3)
         
         with detail_col1:
+            # Safe calculation of percentages
+            total = data.get('total_pas', 0) or 0
+            approved = data.get('approved', 0) or 0
+            pending = data.get('pending_review', 0) or 0
+            denied = data.get('denied', 0) or 0
+            
+            approved_pct = (approved / total * 100) if total > 0 else 0
+            pending_pct = (pending / total * 100) if total > 0 else 0
+            denied_pct = (denied / total * 100) if total > 0 else 0
+            
             st.info(f"""
 **📊 Decision Breakdown:**
-- ✅ Approved: **{data['approved']}** ({data['approved']/data['total_pas']*100:.1f}%)
-- ⏸️ Pending Review: **{data['pending_review']}** ({data['pending_review']/data['total_pas']*100:.1f}%)
-- ❌ Denied: **{data['denied']}** ({data['denied']/data['total_pas']*100:.1f}%)
+- ✅ Approved: **{approved}** ({approved_pct:.1f}%)
+- ⏸️ Pending Review: **{pending}** ({pending_pct:.1f}%)
+- ❌ Denied: **{denied}** ({denied_pct:.1f}%)
             """)
         
         with detail_col2:
+            cost_savings = data.get('cost_savings', 0) or 0
             st.success(f"""
 **💰 Cost Savings:**
-- Total Savings: **${data['cost_savings']:,.2f}**
+- Total Savings: **${cost_savings:,.2f}**
 - Per PA: **$40** saved
 - Manual cost: $45/PA
 - Automated cost: $5/PA
             """)
         
         with detail_col3:
+            avg_time = data.get('avg_decision_time', 0) or 0
+            auto_rate = data.get('auto_approval_rate', 0) or 0
+            
             st.warning(f"""
 **⚡ Performance:**
-- Avg Time: **{data['avg_decision_time']:.2f}** seconds
-- Auto Rate: **{data['auto_approval_rate']:.1f}%**
+- Avg Time: **{avg_time:.2f}** seconds
+- Auto Rate: **{auto_rate:.1f}%**
 - Speed: **100x** faster than manual
 - Cost: **90%** reduction
             """)
