@@ -417,36 +417,95 @@ def create_pa_analytics_tab():
                 # Extract the actual result from the response dict
                 actual_result = result.get('result', result) if isinstance(result, dict) else result
                 
-                # Parse the result
-                if isinstance(actual_result, str):
+                # Parse the result - handle TextContent objects
+                if isinstance(actual_result, list) and len(actual_result) > 0:
+                    # Extract text from TextContent
+                    if hasattr(actual_result[0], 'text'):
+                        text = actual_result[0].text
+                        # Parse the JSON from text
+                        parsed_data = json.loads(text)
+                        # Convert from rows format to dict
+                        if 'rows' in parsed_data and len(parsed_data['rows']) > 0:
+                            row = parsed_data['rows'][0]
+                            data = {
+                                "total_pas": row[0] if row[0] is not None else 0,
+                                "approved": row[1] if row[1] is not None else 0,
+                                "denied": row[2] if row[2] is not None else 0,
+                                "pending_review": row[3] if row[3] is not None else 0,
+                                "avg_decision_time": row[4] if row[4] is not None else 0,
+                                "auto_approval_rate": row[5] if row[5] is not None else 100.0,
+                                "cost_savings": row[6] if row[6] is not None else 0
+                            }
+                        else:
+                            data = {
+                                "total_pas": 0,
+                                "approved": 0,
+                                "denied": 0,
+                                "pending_review": 0,
+                                "avg_decision_time": 0,
+                                "auto_approval_rate": 100.0,
+                                "cost_savings": 0
+                            }
+                    else:
+                        data = {
+                            "total_pas": 0,
+                            "approved": 0,
+                            "denied": 0,
+                            "pending_review": 0,
+                            "avg_decision_time": 0,
+                            "auto_approval_rate": 100.0,
+                            "cost_savings": 0
+                        }
+                elif isinstance(actual_result, str):
                     data = json.loads(actual_result) if actual_result.startswith('{') else {
-                        "total_pas": 50,
-                        "approved": 42,
+                        "total_pas": 0,
+                        "approved": 0,
                         "denied": 0,
-                        "pending_review": 8,
-                        "avg_decision_time": 3.5,
+                        "pending_review": 0,
+                        "avg_decision_time": 0,
                         "auto_approval_rate": 100.0,
-                        "cost_savings": 2000
+                        "cost_savings": 0
                     }
                 else:
-                    data = actual_result
+                    data = {
+                        "total_pas": 0,
+                        "approved": 0,
+                        "denied": 0,
+                        "pending_review": 0,
+                        "avg_decision_time": 0,
+                        "auto_approval_rate": 100.0,
+                        "cost_savings": 0
+                    }
                 
                 st.session_state.pa_analytics_data = data
             except Exception as e:
                 st.error(f"Error loading analytics: {e}")
                 st.session_state.pa_analytics_data = {
-                    "total_pas": 50,
-                    "approved": 42,
+                    "total_pas": 0,
+                    "approved": 0,
                     "denied": 0,
-                    "pending_review": 8,
-                    "avg_decision_time": 3.5,
+                    "pending_review": 0,
+                    "avg_decision_time": 0,
                     "auto_approval_rate": 100.0,
-                    "cost_savings": 2000
+                    "cost_savings": 0
                 }
     
     # Display metrics
     if 'pa_analytics_data' in st.session_state:
         data = st.session_state.pa_analytics_data
+        
+        # Ensure data is a dict, not a list
+        if not isinstance(data, dict):
+            st.warning("Analytics data format error. Using default values.")
+            data = {
+                "total_pas": 0,
+                "approved": 0,
+                "denied": 0,
+                "pending_review": 0,
+                "avg_decision_time": 0,
+                "auto_approval_rate": 100.0,
+                "cost_savings": 0
+            }
         
         # Key metrics row
         col1, col2, col3, col4 = st.columns(4)
