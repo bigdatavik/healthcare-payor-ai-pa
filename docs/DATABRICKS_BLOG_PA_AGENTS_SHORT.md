@@ -38,25 +38,48 @@ Leading healthcare organizations are already achieving these results with techno
 
 ## Our Solution: Transparent AI with Databricks
 
-We built a proof-of-concept Real-Time Prior Authorization (RTPA) system on Databricks to demonstrate how transparent, governed AI can transform PA operations.
+We built a proof-of-concept Real-Time Prior Authorization (RTPA) application on Databricks that demonstrates how transparent, governed AI can transform PA operations from a days-long manual process to a seconds-long intelligent workflow.
 
 **[SCREENSHOT: Main Dashboard]**  
 *The provider portal showing PA submission form with real-time validation and quick test scenarios*
 
+### The Application Experience
+
+**For Providers:**
+- Submit PA requests through a clean web interface
+- Get instant feedback as they fill out forms
+- See decisions in real-time with clear explanations
+- Access complete history of past authorizations
+- Search for similar cases using natural language
+
+**For Clinical Reviewers:**
+- Receive only cases that truly need expert judgment
+- See AI-gathered context immediately (eligibility verified, guidelines matched, historical cases found)
+- Make decisions faster with all relevant data pre-assembled
+- Override AI decisions when clinical judgment differs
+- View complete audit trails for any authorization
+
+**For Administrators:**
+- Monitor approval rates, processing times, and cost savings in real-time
+- Track compliance metrics automatically
+- Generate reports with one click
+- Identify patterns and trends across all PAs
+- Ensure 100% HIPAA compliance through platform-level controls
+
 ### Four Core Principles
 
 1. **Transparency First**: Every decision includes complete audit trails showing data sources, reasoning, and confidence levels
-2. **Human Oversight**: AI handles routine cases; complex/high-cost cases route to clinical reviewers
+2. **Human Oversight**: AI handles routine cases; complex/high-cost cases route to clinical reviewers  
 3. **Governed Data**: Unity Catalog enforces access controls, data lineage, and HIPAA compliance
 4. **Explainable Decisions**: Natural language explanations cite specific guidelines for every decision
 
-### How It Works
+### Under the Hood
 
-The system orchestrates three AI capabilities through a unified agent:
+The application orchestrates three AI capabilities:
 
-- **Unity Catalog Functions**: Serverless functions for eligibility checks, guideline retrieval, and historical analysis—all with built-in governance
-- **Genie Analytics**: Natural language queries transformed into SQL against governed data
-- **Knowledge Assistant**: Semantic search of clinical policies with source citations
+- **Unity Catalog Functions**: Serverless functions check eligibility, retrieve guidelines, and analyze historical patterns—all with built-in governance and audit trails
+- **Genie Analytics**: Transforms natural language questions into SQL queries, making data accessible without technical knowledge
+- **Knowledge Assistant**: Searches clinical policies and guidelines semantically, providing answers with exact source citations
 
 **[SCREENSHOT: Decision Output]**  
 *Example PA approval showing 95% confidence, 2.8-second processing time, step-by-step reasoning with checkmarks, data sources accessed, and complete audit trail*
@@ -123,65 +146,103 @@ Despite industry reform commitments, [a KFF poll](https://www.beckerspayer.com/p
 
 ---
 
-## Getting Started: 20 Minutes to Working Demo
+## The Application in Action
 
-One of the most compelling aspects: deployment speed from concept to working demonstration.
+The RTPA application provides a complete PA workflow through an intuitive provider portal:
 
-**4-Step Setup:**
-1. **Unity Catalog Setup** (~5 min): Create catalog, schema, tables, and UC Functions with sample data
-2. **MCP Configuration** (~2 min): Configure Genie space and Knowledge Assistant endpoint  
-3. **Deploy Application** (~5 min): Install dependencies and launch Streamlit portal
-4. **Validate** (~8 min): Run automated test suite for all components
+### Key Features
 
-**Deployment Options:**
-- **Databricks Apps**: Ideal for POC demonstrations (this project)
-- **Serving Endpoints**: Production-ready REST API with enterprise SLAs
-- **Custom Infrastructure**: Full control with maintained governance
+**Interactive Dashboard**
+- Pre-filled test scenarios for quick demonstration
+- Real-time validation as providers enter PA details
+- Immediate visual feedback on decision status
+
+**Three Decision Pathways**
+- **Auto-Approved** (90% of cases): Routine procedures that clearly match clinical guidelines - decided in ~3 seconds
+- **Routed to Review** (10% of cases): High-cost or complex cases with all relevant data pre-gathered for clinical reviewers
+- **Emergency Override**: Life-threatening situations approved immediately, reviewed retrospectively
+
+**Complete Transparency Layer**
+- Every decision shows step-by-step reasoning with checkmarks
+- Data sources explicitly listed (which tables, which records)
+- Confidence scores displayed
+- Complete audit trail with timestamps
+- Override options for authorized reviewers
+
+**Analytics Dashboard**
+- Real-time approval rates and processing times
+- Cost savings calculations
+- Provider satisfaction metrics
+- Compliance tracking (100% audit-ready)
 
 **[SCREENSHOT: ROI Dashboard]**  
 *Executive metrics showing 90% approval rate, 3.22s processing, $40 savings per PA, 28% provider satisfaction increase, zero HIPAA violations*
 
----
-
-## The Path Forward
-
-This demonstration proves that AI can transform prior authorization while maintaining—even improving—quality, transparency, and patient-centered care.
-
-### What This Means for Healthcare Organizations
-
-The architecture scales beyond PA to:
-- Claims processing and adjudication
-- Care coordination and case management
-- Utilization management
-- Provider credentialing
-
-All with the same Unity Catalog governance, MCP integration, and explainable AI throughout.
-
-### Industry Context
-
-With [257 million Americans](https://www.beckerspayer.com/payer/6-prior-authorization-updates-3/) covered by insurers committed to 80% real-time approvals by 2027, and leading organizations already achieving single-digit denial rates, the technology and approach exist today.
-
-**Organizations that deploy transparent, governed AI will deliver better patient outcomes, reduce administrative burden, and maintain regulatory compliance. Those that don't risk falling behind on all three.**
+**Natural Language Search**
+- Providers can ask questions like "Show me recent PAs for knee replacements"
+- AI searches across structured data (tables) and unstructured policies (documents)
+- Results include source citations and data lineage
 
 ---
 
-## Try It Yourself
+## What This Demonstrates
 
-The complete source code, sample data, deployment guide, and technical documentation are available on GitHub:
+This application proves several critical points about AI in healthcare operations:
 
-**Repository**: [Healthcare AI System - Real-Time Prior Authorization](https://github.com/bigdatavik/hospital-ai-system)
+### 1. Speed Without Sacrificing Quality
+- **3.22 seconds** average processing time for routine cases
+- **90% approval rate** (higher than 75% manual baseline)
+- Same-day turnaround even for complex cases requiring human review
 
-Includes:
-- Databricks notebooks for Unity Catalog setup
-- Synthetic healthcare datasets (HIPAA-compliant)
-- Streamlit application source code
-- MCP client implementations
-- Automated test suite
-- Complete documentation
+### 2. Transparency is Achievable
+- Every decision is explainable in plain language
+- Complete data lineage shows which records influenced each decision
+- Audit trails are automatic, not afterthoughts
+- Confidence scores help identify which cases need human review
 
-**Connect with Databricks Healthcare Team**:
+### 3. AI and Human Expertise Work Together
+- AI handles the data gathering and routine pattern matching
+- Humans focus on genuinely complex clinical decisions
+- Emergency cases prioritize patient safety over process
+- Any AI decision can be overridden by authorized reviewers
+
+### 4. Governance Can Be Built-In
+- Unity Catalog enforces access controls at the platform level
+- HIPAA compliance is automatic, not manual
+- Data lineage is tracked without additional tooling
+- All queries and functions are audited by default
+
+### Beyond Prior Authorization
+
+The same principles apply to other healthcare operations:
+- Claims processing and fraud detection
+- Care coordination and patient outreach
+- Utilization management and cost optimization
+- Quality measure tracking and reporting
+
+With [257 million Americans](https://www.beckerspayer.com/payer/6-prior-authorization-updates-3/) covered by insurers committed to 80% real-time approvals by 2027, the urgency is clear. Organizations that embrace transparent, governed AI will lead; those that don't will struggle to keep pace.
+
+---
+
+## Explore the Solution
+
+This demonstration showcases what's possible when transparent AI meets enterprise-grade data governance.
+
+**See the Code & Architecture**:
+- [GitHub Repository](https://github.com/bigdatavik/hospital-ai-system) - Complete source code and technical documentation
+- Interactive Streamlit application demonstrating the full PA workflow
+- Synthetic healthcare datasets for testing and validation
+- Databricks notebooks showing Unity Catalog setup
+
+**Key Takeaways**:
+- ✅ AI can dramatically improve PA processing (3 seconds vs. days)
+- ✅ Transparency and governance can be built-in, not bolted-on
+- ✅ Human oversight and AI acceleration work together
+- ✅ The technology exists today on Databricks platform
+
+**Learn More**:
 - [Databricks Healthcare Solutions](https://www.databricks.com/solutions/industries/healthcare)
-- Schedule a Demo: healthcare@databricks.com
+- Contact: healthcare@databricks.com
 
 ---
 
