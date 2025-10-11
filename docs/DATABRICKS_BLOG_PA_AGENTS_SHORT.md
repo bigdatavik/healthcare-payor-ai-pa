@@ -1,8 +1,5 @@
 # Transforming Healthcare Prior Authorization with Transparent AI
 
-*A Databricks Art of the Possible Demonstration*
-
----
 
 ## The Prior Authorization Crisis
 
@@ -40,7 +37,7 @@ Leading healthcare organizations are already achieving these results with techno
 
 We built a proof-of-concept Real-Time Prior Authorization (RTPA) application on Databricks that demonstrates how transparent, governed AI can transform PA operations from a days-long manual process to a seconds-long intelligent workflow.
 
-**[SCREENSHOT: Main Dashboard]**  
+![Main Dashboard](images/MainDashboard.png)  
 *The provider portal showing PA submission form with real-time validation and quick test scenarios*
 
 ### The Application Experience
@@ -81,8 +78,9 @@ The application orchestrates three AI capabilities:
 - **Genie Analytics**: Transforms natural language questions into SQL queries, making data accessible without technical knowledge
 - **Knowledge Assistant**: Searches clinical policies and guidelines semantically, providing answers with exact source citations
 
-**[SCREENSHOT: Decision Output]**  
-*Example PA approval showing 95% confidence, 2.8-second processing time, step-by-step reasoning with checkmarks, data sources accessed, and complete audit trail*
+![Decision Output 1](images/DecisionOutput1.png)  
+![Decision Output 2](images/DecisionOutput2.png)  
+*Example PA approval showing 100% confidence, <5sec, step-by-step reasoning with checkmarks, data sources accessed, and complete audit trail*
 
 ---
 
@@ -175,7 +173,7 @@ The RTPA application provides a complete PA workflow through an intuitive provid
 - Provider satisfaction metrics
 - Compliance tracking (100% audit-ready)
 
-**[SCREENSHOT: ROI Dashboard]**  
+![ROI Dashboard](images/ROI%20Dashboard.png)  
 *Executive metrics showing 90% approval rate, 3.22s processing, $40 savings per PA, 28% provider satisfaction increase, zero HIPAA violations*
 
 **Natural Language Search**
@@ -242,7 +240,7 @@ This demonstration showcases what's possible when transparent AI meets enterpris
 
 **Learn More**:
 - [Databricks Healthcare Solutions](https://www.databricks.com/solutions/industries/healthcare)
-- Contact: healthcare@databricks.com
+
 
 ---
 

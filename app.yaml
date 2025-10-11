@@ -8,9 +8,9 @@ env:
   
   # Unity Catalog Configuration
   - name: 'CATALOG_NAME'
-    value: 'my_catalog'
+    value: 'rtpa_catalog'
   - name: 'SCHEMA_NAME'
-    value: 'payer_silver'
+    value: 'payor_pa'
   
   # Note: DATABRICKS_PROFILE auto-detected in cloud environments
   
