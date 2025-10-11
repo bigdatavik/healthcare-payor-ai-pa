@@ -2,18 +2,18 @@
 
 ## The Problem
 
-Healthcare providers in the United States submit over 30 million prior authorization (PA) requests annually to insurance payers. The current manual process:
+Healthcare providers in the United States submit millions of prior authorization (PA) requests annually to insurance payers. The current manual process:
 
-- **Takes 2-5 business days** on average per request
-- **Costs $40-70 per request** in administrative overhead
+- **Takes multiple business days** on average per request
+- **Incurs substantial costs per request** in administrative overhead
 - **Requires multiple staff**: intake clerk, clinical reviewer, data entry
 - **Frustrates providers** who must wait to schedule patient care
 - **Delays patient treatment** by days or weeks
-- **Generates follow-up work**: 30% require additional documentation
+- **Generates follow-up work**: a significant portion require additional documentation
 - **Varies in quality**: Different reviewers make different decisions for identical cases
 - **Lacks transparency**: Providers don't understand why requests are denied
 
-**Total industry cost**: Over $31 billion annually in administrative expenses.
+**Total industry cost**: Billions of dollars annually in administrative expenses.
 
 ## The Opportunity
 
@@ -32,9 +32,9 @@ Recent advances make AI-powered automation feasible:
 
 ### Primary Goals
 
-1. **Speed**: Process routine PA requests in under 5 seconds (vs. 2-5 days)
+1. **Speed**: Process routine PA requests in under 5 seconds (vs. multiple days manual)
 2. **Quality**: Maintain or improve approval accuracy (target: 85%+ auto-approval for guideline-matching cases)
-3. **Cost**: Reduce per-PA cost from $45 to under $10
+3. **Cost**: Substantially reduce per-PA cost through automation (target: 80%+ reduction)
 4. **Transparency**: Every decision must be explainable with complete audit trail
 5. **Compliance**: 100% HIPAA compliant with data lineage and access controls
 6. **Human Oversight**: Complex cases must route to clinical reviewers, not auto-decide
@@ -370,7 +370,7 @@ Good luck! 🚀
 
 ## TL;DR - Essential Requirements
 
-**Problem:** Prior authorization takes 2-5 days, costs $45/request, frustrates everyone
+**Problem:** Prior authorization takes multiple days, incurs substantial costs per request, frustrates everyone
 
 **Solution:** AI-powered system that:
 - Processes routine PAs in <5 seconds
