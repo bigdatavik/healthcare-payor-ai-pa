@@ -29,12 +29,12 @@ Created `DATABRICKS_BLOG_PA_AGENTS_SHORT.md` - a condensed 2-page version of the
 
 ---
 
-### 2. ✅ Evry Health Proof Point
-- Complete comparison table showing 7% denial rate vs 25-35% industry
-- CEO quote about technology enabling real-time processing
+### 2. ✅ Best-in-Class Benchmarks
+- Complete comparison table showing <10% denial rate vs 25-35% industry
+- Processing time: real-time (<5 seconds) vs multiple days
 - Proves dramatic improvements are achievable today
 
-**Why**: Third-party validation that sets expectations
+**Why**: Industry benchmarks that set realistic, achievable targets
 
 ---
 
@@ -208,7 +208,7 @@ Created `DATABRICKS_BLOG_PA_AGENTS_SHORT.md` - a condensed 2-page version of the
 
 ### Short Version (2-Page)
 1. **PA Crisis** - Industry statistics
-2. **Proof It's Achievable** - Evry Health table
+2. **Proof It's Achievable** - Best-in-class benchmarks table
 3. **Our Solution** - 4 principles + 3 capabilities
 4. **Real Impact** - Pilot results with metrics
 5. **What Makes It Different** - AI vs. Human + Concerns table
@@ -275,7 +275,7 @@ Created `DATABRICKS_BLOG_PA_AGENTS_SHORT.md` - a condensed 2-page version of the
 Both versions maintain:
 - ✅ "Art of the possible" positioning
 - ✅ Properly sourced industry statistics
-- ✅ Evry Health proof point
+- ✅ Best-in-class benchmarks
 - ✅ Transparency as core differentiator
 - ✅ Clear POC disclaimers
 - ✅ Human oversight emphasis
@@ -290,7 +290,7 @@ Both versions maintain:
 Opens with stark statistics (25-35% denial, 40% by fax) that immediately establish the problem's urgency.
 
 ### 2. Early Proof Point
-Evry Health table on page 1 shows it's not hypothetical—it's achievable today.
+Best-in-class benchmarks table on page 1 shows it's not hypothetical—it's achievable today.
 
 ### 3. Focused on Outcomes
 Every section answers: "What does this mean for my organization?"
@@ -331,7 +331,7 @@ GitHub repo link and contact info make it immediately actionable.
 
 ### ✅ Maintained
 - [x] Industry credibility (Becker's Healthcare citations)
-- [x] Third-party validation (Evry Health)
+- [x] Best-in-class benchmarks (industry leaders)
 - [x] Measurable results (pilot metrics)
 - [x] Transparent positioning (POC disclaimers)
 - [x] Clear differentiators (transparency, governance)
@@ -377,7 +377,7 @@ GitHub repo link and contact info make it immediately actionable.
 
 5. **Social Media Assets**
    - Extract key statistics for quote cards
-   - Evry Health comparison table
+   - Best-in-class benchmarks comparison table
    - ROI metrics visualization
 
 ---

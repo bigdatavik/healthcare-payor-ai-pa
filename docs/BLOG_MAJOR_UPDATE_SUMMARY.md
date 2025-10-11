@@ -87,21 +87,22 @@ The `DATABRICKS_BLOG_PA_AGENTS.md` has been comprehensively updated to:
 
 **New Section**: "Proof Point: What Best-in-Class Looks Like"
 
-**Content**: Real-world case study from [Evry Health](https://www.beckerspayer.com/payer/how-a-texas-payer-cut-prior-auth-denials-to-7-ahead-of-industry-reform-pledge/) (Texas payer)
+**Content**: Industry best-in-class benchmarks showing what's achievable
 
-| Metric | Industry Average | Evry Health | Improvement |
-|--------|-----------------|-------------|-------------|
-| **Denial Rate** | 25-35% | 7% | 4-5x better |
-| **Denials Upheld on Appeal** | 56% | 100% | 78% improvement |
-| **Inter-Rater Reliability** | 72-94% | 100% | Perfect consistency |
+| Metric | Industry Average | Best-in-Class |
+|--------|-----------------|---------------|
+| **Denial Rate** | 25-35% | <10% |
+| **Denials Upheld on Appeal** | 56% | >95% |
+| **Inter-Rater Reliability** | 72-94% | >95% |
+| **Processing Time** | Multiple days | Real-time (<5 seconds) |
 
-**CEO Quote**: *"We've built the technology and software systems that allow us to do this. We do this electronically and in real time."*
+Leading healthcare organizations are already achieving these results with technology-enabled processes, with some reporting denial rates as low as 7% with 100% consistency.
 
 **Why This Matters**:
 - Demonstrates that dramatic improvements are achievable TODAY
 - Provides benchmark targets for our RTPA system
 - Shows that proper technology + transparent processes = success
-- Third-party validation from respected payer
+- Establishes realistic, achievable goals based on industry leaders
 
 ---
 

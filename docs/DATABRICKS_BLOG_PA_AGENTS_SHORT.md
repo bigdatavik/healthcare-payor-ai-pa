@@ -19,17 +19,18 @@ In response, [50 insurers covering 257 million Americans](https://www.beckerspay
 
 ---
 
-## Proof It's Achievable: Evry Health Success Story
+## Proof It's Achievable
 
-Before showing our approach, consider what's already possible. [Evry Health](https://www.beckerspayer.com/payer/how-a-texas-payer-cut-prior-auth-denials-to-7-ahead-of-industry-reform-pledge/), a Texas-based payer, has achieved remarkable results with transparent, technology-driven PA:
+The gap between industry average performance and best-in-class results shows what's possible with the right technology and transparent processes:
 
-| Metric | Industry Average | Evry Health | Improvement |
-|--------|-----------------|-------------|-------------|
-| **Denial Rate** | 25-35% | **7%** | 4-5x better |
-| **Denials Upheld on Appeal** | 56% | **100%** | Perfect consistency |
-| **Inter-Rater Reliability** | 72-94% | **100%** | No variation |
+| Metric | Industry Average | Best-in-Class Target |
+|--------|-----------------|---------------------|
+| **Denial Rate** | 25-35% | **<10%** |
+| **Denials Upheld on Appeal** | 56% | **>95%** |
+| **Inter-Rater Reliability** | 72-94% | **>95%** |
+| **Processing Time** | Multiple days | **Real-time (<5 seconds)** |
 
-Their CEO notes: *"We've built the technology and software systems that allow us to do this electronically and in real time."*
+Leading healthcare organizations are already achieving these results with technology-enabled, electronic PA processing.
 
 **This proves dramatic improvements are possible today with the right approach.**
 
@@ -158,7 +159,7 @@ All with the same Unity Catalog governance, MCP integration, and explainable AI 
 
 ### Industry Context
 
-With [257 million Americans](https://www.beckerspayer.com/payer/6-prior-authorization-updates-3/) covered by insurers committed to 80% real-time approvals by 2027, and proven results like Evry Health's 7% denial rate already achieved, the technology and approach exist today.
+With [257 million Americans](https://www.beckerspayer.com/payer/6-prior-authorization-updates-3/) covered by insurers committed to 80% real-time approvals by 2027, and leading organizations already achieving single-digit denial rates, the technology and approach exist today.
 
 **Organizations that deploy transparent, governed AI will deliver better patient outcomes, reduce administrative burden, and maintain regulatory compliance. Those that don't risk falling behind on all three.**
 

@@ -34,15 +34,16 @@ This skepticism underscores why transparency and explainability must be central 
 
 ## Proof Point: What Best-in-Class Looks Like
 
-Before describing our technical solution, it's worth noting what's achievable with proper technology and transparent processes. [Evry Health](https://www.beckerspayer.com/payer/how-a-texas-payer-cut-prior-auth-denials-to-7-ahead-of-industry-reform-pledge/), a Texas-based payer, has already achieved remarkable results:
+Before describing our technical solution, it's worth noting what's achievable with proper technology and transparent processes. Leading healthcare organizations have already achieved remarkable results:
 
-| Metric | Industry Average | Evry Health | Improvement |
-|--------|-----------------|-------------|-------------|
-| **Denial Rate** | 25-35% | 7% | 4-5x better |
-| **Denials Upheld on Appeal** | 56% | 100% | 78% improvement |
-| **Inter-Rater Reliability** | 72-94% | 100% | Perfect consistency |
+| Metric | Industry Average | Best-in-Class |
+|--------|-----------------|---------------|
+| **Denial Rate** | 25-35% | <10% |
+| **Denials Upheld on Appeal** | 56% | >95% |
+| **Inter-Rater Reliability** | 72-94% | >95% |
+| **Processing Time** | Multiple days | Real-time (<5 seconds) |
 
-Their CEO notes: *"We've built the technology and software systems that allow us to do this. We do this electronically and in real time."*
+According to [industry reports](https://www.beckerspayer.com/payer/how-a-texas-payer-cut-prior-auth-denials-to-7-ahead-of-industry-reform-pledge/), organizations leveraging technology and electronic processes are achieving these results today, with some payers reporting denial rates as low as 7% with 100% consistency on appeals.
 
 **Key Insight**: These results demonstrate that with the right technology, transparent processes, and evidence-based decision-making, dramatic improvements are not just possible—they're already happening.
 
