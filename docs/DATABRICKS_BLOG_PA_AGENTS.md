@@ -2,9 +2,9 @@
 
 ## The Challenge: Prior Authorization at a Crossroads
 
-Healthcare prior authorization (PA) stands at a critical juncture. According to recent industry reports, [providers process over 30 million PA requests annually](https://www.beckerspayer.com/policy-updates/house-resolution-takes-aim-at-medicare-prior-authorization-ai-use/), representing more than $31 billion in administrative costs. The traditional manual process takes 2-5 business days on average, with 30% requiring follow-up documentation.
+Healthcare prior authorization (PA) stands at a critical juncture. The traditional manual PA process creates significant challenges: providers wait days for authorization decisions, administrative costs run into billions of dollars annually across the industry, and a substantial portion of requests require multiple rounds of follow-up documentation.
 
-But as healthcare organizations explore AI solutions to address these inefficiencies, legitimate concerns have emerged about transparency, accountability, and whether AI serves patients' best interests or simply automates denials. These concerns aren't theoretical—they reflect real experiences with opaque AI systems that lack explainability and human oversight.
+But as healthcare organizations explore AI solutions to address these inefficiencies, [legitimate concerns have emerged](https://www.beckerspayer.com/policy-updates/house-resolution-takes-aim-at-medicare-prior-authorization-ai-use/) about transparency, accountability, and whether AI serves patients' best interests or simply automates denials. These concerns aren't theoretical—they reflect real experiences with opaque AI systems that lack explainability and human oversight.
 
 **The central question isn't whether to use AI in prior authorization—it's how to use it responsibly.**
 
@@ -347,8 +347,8 @@ Healthcare organizations face mounting pressure from multiple directions:
 - State legislatures passing PA reform bills demanding faster decisions
 
 **Operational Challenges**
-- Manual PA costs $40-70 per request
-- Administrative costs consume 15-25% of healthcare spending
+- Manual PA processes incur substantial per-request costs
+- Administrative overhead represents a significant portion of healthcare spending
 - Provider burnout from PA paperwork driving network adequacy issues
 - Patient care delays creating clinical and satisfaction problems
 
