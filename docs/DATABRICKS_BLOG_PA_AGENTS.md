@@ -2,13 +2,51 @@
 
 ## The Challenge: Prior Authorization at a Crossroads
 
-Healthcare prior authorization (PA) stands at a critical juncture. The traditional manual PA process creates significant challenges: providers wait days for authorization decisions, administrative costs run into billions of dollars annually across the industry, and a substantial portion of requests require multiple rounds of follow-up documentation.
-
-But as healthcare organizations explore AI solutions to address these inefficiencies, [legitimate concerns have emerged](https://www.beckerspayer.com/policy-updates/house-resolution-takes-aim-at-medicare-prior-authorization-ai-use/) about transparency, accountability, and whether AI serves patients' best interests or simply automates denials. These concerns aren't theoretical—they reflect real experiences with opaque AI systems that lack explainability and human oversight.
+Healthcare prior authorization (PA) stands at a critical juncture. But as healthcare organizations explore AI solutions to address inefficiencies, [legitimate concerns have emerged](https://www.beckerspayer.com/policy-updates/house-resolution-takes-aim-at-medicare-prior-authorization-ai-use/) about transparency, accountability, and whether AI serves patients' best interests or simply automates denials. These concerns aren't theoretical—they reflect real experiences with opaque AI systems that lack explainability and human oversight.
 
 **The central question isn't whether to use AI in prior authorization—it's how to use it responsibly.**
 
-This post presents a technical blueprint for transparent, governed AI in healthcare operations, demonstrating how to harness AI's speed and scale while maintaining clinical judgment, regulatory compliance, and patient-centered care.
+This post presents a blueprint for transparent, governed AI in healthcare operations, demonstrating how to harness AI's speed and scale while maintaining clinical judgment, regulatory compliance, and patient-centered care.
+
+## Industry Context: The Current State
+
+According to recent [Becker's Healthcare reporting](https://www.beckerspayer.com/payer/how-a-texas-payer-cut-prior-auth-denials-to-7-ahead-of-industry-reform-pledge/), the healthcare industry faces critical prior authorization challenges:
+
+**The Numbers Tell a Concerning Story:**
+- **Industry denial rates average 25-35%** across payers
+- **40% of PA requests still arrive by fax** in 2025
+- Only **56% of denials are upheld on appeal**, suggesting inconsistent decision-making
+- Wide variation in quality: industry inter-rater reliability ranges from **72-94%**
+
+**Industry Response:**
+In response to mounting pressure, [nearly 50 insurers covering 257 million Americans](https://www.beckerspayer.com/payer/6-prior-authorization-updates-3/) have committed to PA reform, targeting:
+- **80% real-time approvals by 2027**
+- Standardized electronic prior authorization processes
+- Starting 2026: honor existing PAs when patients change plans
+- Clearer explanations and better appeals support
+
+**The Trust Gap:**
+Despite these commitments, [a KFF Health Tracking Poll](https://www.beckerspayer.com/payer/where-the-public-stands-on-prior-authorization-4-notes/) found that a majority of adults:
+- Haven't heard about the latest reform initiatives
+- Don't expect reforms to make a real impact
+
+This skepticism underscores why transparency and explainability must be central to any AI solution.
+
+## Proof Point: What Best-in-Class Looks Like
+
+Before describing our technical solution, it's worth noting what's achievable with proper technology and transparent processes. [Evry Health](https://www.beckerspayer.com/payer/how-a-texas-payer-cut-prior-auth-denials-to-7-ahead-of-industry-reform-pledge/), a Texas-based payer, has already achieved remarkable results:
+
+| Metric | Industry Average | Evry Health | Improvement |
+|--------|-----------------|-------------|-------------|
+| **Denial Rate** | 25-35% | 7% | 4-5x better |
+| **Denials Upheld on Appeal** | 56% | 100% | 78% improvement |
+| **Inter-Rater Reliability** | 72-94% | 100% | Perfect consistency |
+
+Their CEO notes: *"We've built the technology and software systems that allow us to do this. We do this electronically and in real time."*
+
+**Key Insight**: These results demonstrate that with the right technology, transparent processes, and evidence-based decision-making, dramatic improvements are not just possible—they're already happening.
+
+This is the benchmark our Real-Time Prior Authorization (RTPA) system targets.
 
 ## A Different Approach: Transparent AI with Human Oversight
 
@@ -27,25 +65,20 @@ Our Real-Time Prior Authorization (RTPA) system is built on four principles that
 
 ## The Solution: Architecting Responsible AI
 
-The RTPA system orchestrates multiple AI capabilities through a unified agent that operates transparently:
+The RTPA system orchestrates multiple AI capabilities through a unified agent that operates transparently.
 
-```
-Healthcare Provider Request
-         ↓
-   Streamlit UI (Provider Portal)
-         ↓
-AI Agent Orchestrator (with audit logging)
-         ↓ ↓ ↓
-  [UC Functions] [Genie Analytics] [Knowledge Assistant]
-         ↓ ↓ ↓
-Unity Catalog: Governed Data + Lineage + Access Controls
-         ↓
-Decision Engine with Business Rules
-         ↓
-[Auto-Approve] [Route to Review] [Request More Info]
-         ↓
-Complete Audit Trail + Explainability Report
-```
+### How It Works: A Visual Overview
+
+**[SCREENSHOT PLACEHOLDER: System Architecture Diagram]**
+*Caption: End-to-end PA processing flow showing provider portal → AI orchestrator → governed data sources → decision engine → audit trail*
+
+**[SCREENSHOT PLACEHOLDER: Main Dashboard]**
+*Caption: Provider portal interface showing PA submission form with real-time validation and example scenarios*
+
+The system routes requests through three key stages:
+1. **Data Gathering**: AI agent queries member eligibility, clinical guidelines, and historical patterns
+2. **Decision Logic**: Business rules (set by clinical leadership) determine approval, review, or additional info needed
+3. **Transparency Layer**: Complete audit trail with natural language explanations for every decision
 
 ### What the AI Does (and Doesn't Do)
 
@@ -94,77 +127,29 @@ Unlike opaque AI systems, this implementation provides complete transparency:
 - Complete data lineage showing which records contributed to the decision
 - Audit log of all system actions with timestamps and user attribution
 
-**Example Decision Output:**
-```
-Decision: APPROVED
-Confidence: 95%
-Processing Time: 2.8 seconds
+**[SCREENSHOT PLACEHOLDER: Decision Output Screen]**
+*Caption: Example PA approval showing confidence score (95%), processing time (2.8 seconds), step-by-step reasoning with checkmarks, data sources accessed, complete audit trail with timestamps, and override option for clinical reviewers*
 
-Reasoning:
-✓ Member eligibility verified: Active PPO coverage effective 2024-01-01
-✓ Clinical guideline G-2024-ORTHO-001 (v3.2) matched: Routine office visit
-✓ Historical analysis: 42 similar cases approved in last 90 days
-✓ No high-cost flags triggered (cost: $150, threshold: $20,000)
+**[SCREENSHOT PLACEHOLDER: Data Lineage View]**
+*Caption: Unity Catalog data lineage graph showing exactly which member records, clinical guidelines, and historical cases contributed to the PA decision*
 
-Data Accessed:
-- members table (member_id: 1001)
-- clinical_guidelines table (procedure_code: 99213)
-- prior_authorizations table (n=42 similar cases)
-
-Audit Trail:
-- Request received: 2024-10-10 14:23:01
-- Eligibility check: 2024-10-10 14:23:02 (0.5s)
-- Guideline retrieval: 2024-10-10 14:23:02 (0.3s)
-- Historical analysis: 2024-10-10 14:23:03 (1.2s)
-- Decision rendered: 2024-10-10 14:23:04
-- Provider notified: 2024-10-10 14:23:04
-
-Override Available: Clinical reviewer can modify decision within 72 hours
-```
-
-This level of transparency addresses the "black box" concern head-on.
+This level of transparency addresses the "black box" concern head-on. Every stakeholder can see exactly how and why a decision was made.
 
 ## Technical Architecture: Built for Governance
 
 At the heart of our solution is Databricks Lakehouse architecture with Unity Catalog governance, which eliminates data silos while enforcing strict access controls.
 
+**[SCREENSHOT PLACEHOLDER: Unity Catalog Governance Dashboard]**
+*Caption: Unity Catalog interface showing PA-related tables, functions, and fine-grained access controls with audit logging enabled*
+
 ### Component 1: Unity Catalog Functions - Serverless with Governance
 
-We created 8 serverless functions that encapsulate PA business logic:
-
-```sql
-CREATE OR REPLACE FUNCTION rtpa_catalog.payor_pa.check_pa_eligibility(
-    input_member_id STRING,
-    input_service_date DATE
-)
-RETURNS TABLE(
-    is_eligible BOOLEAN,
-    plan_type STRING,
-    coverage_status STRING,
-    effective_date DATE,
-    termination_date DATE,
-    message STRING
-)
-COMMENT 'Verifies member eligibility and active coverage status'
-RETURN (
-    SELECT 
-        CASE 
-            WHEN plan_status = 'ACTIVE' 
-            AND input_service_date BETWEEN coverage_effective_date 
-            AND COALESCE(coverage_termination_date, '9999-12-31')
-            THEN TRUE 
-            ELSE FALSE 
-        END as is_eligible,
-        plan_type,
-        plan_status as coverage_status,
-        coverage_effective_date as effective_date,
-        coverage_termination_date as termination_date,
-        CONCAT('Coverage verified for plan ', plan_type, 
-               ' effective ', coverage_effective_date) as message
-    FROM rtpa_catalog.payor_pa.members
-    WHERE member_id = input_member_id
-);
-```
+We created 8 serverless functions that encapsulate PA business logic, such as:
+- `check_pa_eligibility()` - Verifies member eligibility and active coverage
+- `get_clinical_guideline()` - Retrieves applicable clinical guidelines by procedure code
+- `get_similar_pa_cases()` - Analyzes historical patterns for consistency
+- `submit_pa_request()` - Records PA decision with full audit trail
+- `get_pa_analytics()` - Provides approval rates, cost metrics, and performance data
 
 **Why This Matters:**
 - Every function execution is logged in Unity Catalog audit logs
@@ -173,31 +158,22 @@ RETURN (
 - Functions can be versioned and updated without changing application code
 - Business logic is centralized and consistently applied
 
+**[SCREENSHOT PLACEHOLDER: UC Function Definition]**
+*Caption: Example Unity Catalog Function showing SQL-based eligibility check with input parameters, return structure, and governance metadata*
+
 ### Component 2: Model Context Protocol - Standardized AI Integration
 
 MCP provides a universal interface between the AI agent and data sources. This standardization delivers several governance benefits:
 
-**Composability**: Tools can be added, removed, or updated without modifying agent logic
-**Auditability**: All tool invocations flow through MCP's logging layer
-**Security**: Authentication and authorization handled at the protocol level
-**Observability**: Complete visibility into which tools were called and what data was accessed
+- **Composability**: Tools can be added, removed, or updated without modifying agent logic
+- **Auditability**: All tool invocations flow through MCP's logging layer
+- **Security**: Authentication and authorization handled at the protocol level
+- **Observability**: Complete visibility into which tools were called and what data was accessed
 
-```python
-# Example: Agent requests eligibility check through MCP
-# The agent doesn't directly access databases
-# It requests information through governed MCP interface
+The agent doesn't directly access databases—it requests information through the governed MCP interface. MCP ensures every request is logged, authorized, and complies with HIPAA and organizational policies.
 
-result = uc_client.check_pa_eligibility(
-    member_id="1001",
-    service_date="2024-10-15"
-)
-
-# MCP ensures:
-# - User has permission to call this function
-# - Request is logged with timestamp and user
-# - Result includes data lineage information
-# - Access complies with HIPAA and organizational policies
-```
+**[SCREENSHOT PLACEHOLDER: MCP Integration Architecture]**
+*Caption: Diagram showing AI agent communicating with UC Functions, Genie, and Knowledge Assistant through standardized MCP interfaces with audit logging at each step*
 
 ### Component 3: Genie - Natural Language Analytics with Audit
 
@@ -207,12 +183,10 @@ Genie transforms natural language questions into SQL queries against Unity Catal
 - **Pattern Detection**: "Are we seeing more denials for procedure code 27447 than last year?"
 - **Policy Verification**: "How many high-cost surgery PAs have we approved in the last 30 days?"
 
-**Governance Layer**: Every Genie query is audited, showing:
-- The natural language question
-- The generated SQL query
-- Which tables and columns were accessed
-- Query results and row count
-- User who initiated the query
+**Governance Layer**: Every Genie query is audited, showing the natural language question, generated SQL, tables accessed, and results.
+
+**[SCREENSHOT PLACEHOLDER: Genie Analytics Dashboard]**
+*Caption: Analytics dashboard showing PA approval rates, cost trends, and processing times with natural language query interface and interactive visualizations*
 
 ### Component 4: Knowledge Assistant - Vector Search with Citations
 
@@ -224,22 +198,28 @@ When the AI references a policy, reviewers can see:
 - When the policy was last updated
 - Who approved the policy version
 
+**[SCREENSHOT PLACEHOLDER: Knowledge Assistant Search Results]**
+*Caption: PA policy search results showing relevant guideline excerpts with source document citations, page numbers, and confidence scores*
+
 This traceability addresses concerns about AI "making things up" or applying outdated policies.
 
 ## Use Cases: Demonstrating Responsible Automation
 
+Let's walk through three real scenarios that demonstrate how the system handles different complexity levels.
+
 ### Use Case 1: Routine Office Visit (Auto-Approved)
+
+**[SCREENSHOT PLACEHOLDER: Use Case 1 - Routine Approval]**
+*Caption: PA submission screen showing member 1001, CPT 99213 office visit, with "APPROVED" decision in green, 2.8 second processing time, and confidence score of 98%*
 
 **Request**: Member 1001 needs office visit (CPT 99213) for routine follow-up
 
 **AI Decision Path**:
-1. Verify eligibility via UC Function → ✓ Active coverage
-2. Check clinical guideline → ✓ Routine visit, no pre-conditions required
-3. Analyze similar cases via Genie → ✓ 98% approval rate for this code
-4. Check cost threshold → ✓ $150 (well below $20K review threshold)
-5. **Decision: AUTO-APPROVED** (confidence: 98%)
-
-**Processing Time**: 2.8 seconds
+1. ✓ Verify eligibility via UC Function → Active coverage confirmed
+2. ✓ Check clinical guideline → Routine visit, no pre-conditions required
+3. ✓ Analyze similar cases via Genie → 98% approval rate for this code
+4. ✓ Check cost threshold → $150 (well below $20K review threshold)
+5. **Decision: AUTO-APPROVED** (confidence: 98%, processing: 2.8 seconds)
 
 **Human Involvement**: None required; retrospective audit monthly
 
@@ -249,13 +229,16 @@ This traceability addresses concerns about AI "making things up" or applying out
 
 ### Use Case 2: High-Cost Surgery (Routed to Review)
 
+**[SCREENSHOT PLACEHOLDER: Use Case 2 - Routed to Review]**
+*Caption: PA submission screen showing member 1002, CPT 27447 knee replacement, $45,000 cost, with "PENDING REVIEW" status in orange and AI-prepared context for clinical reviewer*
+
 **Request**: Member 1002 needs total knee replacement (CPT 27447) estimated at $45,000
 
 **AI Decision Path**:
-1. Verify eligibility → ✓ Active coverage
-2. Check clinical guideline → ✓ Procedure covered, meets medical necessity criteria
-3. Retrieve similar approved cases → ✓ 42 similar cases, 95% approval rate
-4. Check cost threshold → ✗ **$45K EXCEEDS $20K review threshold**
+1. ✓ Verify eligibility → Active coverage confirmed
+2. ✓ Check clinical guideline → Procedure covered, meets medical necessity criteria
+3. ✓ Retrieve similar approved cases → 42 similar cases, 95% approval rate
+4. ✗ Check cost threshold → **$45K EXCEEDS $20K review threshold**
 5. **Decision: ROUTE TO CLINICAL REVIEWER**
 
 **AI Preparation for Reviewer**:
@@ -273,10 +256,13 @@ This traceability addresses concerns about AI "making things up" or applying out
 
 ### Use Case 3: Emergency Procedure (Immediate Approval)
 
+**[SCREENSHOT PLACEHOLDER: Use Case 3 - Emergency Override]**
+*Caption: PA submission screen showing member 1003, CPT 92928 cardiac stent, "EMERGENCY" urgency flag, with immediate "APPROVED" decision and 1.8 second processing time*
+
 **Request**: Member 1003 needs emergency cardiac stent (CPT 92928) for STEMI
 
 **AI Decision Path**:
-1. Detect **EMERGENCY** urgency flag
+1. 🚨 Detect **EMERGENCY** urgency flag
 2. Apply emergency override protocol
 3. **Decision: IMMEDIATELY APPROVED** (retrospective review within 24 hours)
 
@@ -369,38 +355,33 @@ One of the most compelling aspects of this architecture is deployment speed—fr
 - Python 3.11+ development environment
 - Healthcare data in Unity Catalog (we provide synthetic datasets for learning)
 
+**[SCREENSHOT PLACEHOLDER: Deployment Workflow]**
+*Caption: Four-step deployment process showing Unity Catalog setup, MCP configuration, application deployment, and validation testing*
+
 ### Setup Time: ~20 Minutes
 
 **Step 1: Create Unity Catalog Structure** (via Databricks Notebook)
-```sql
--- Creates catalog, schema, tables, and UC Functions
--- Loads sample data: 150+ records across 5 tables
--- Defines 8 serverless functions for PA processing
--- Runtime: ~5 minutes
-```
+- Creates catalog, schema, tables, and UC Functions
+- Loads sample data: 150+ records across 5 tables
+- Defines 8 serverless functions for PA processing
+- Runtime: ~5 minutes
 
 **Step 2: Configure MCP Connections**
-```python
-# config.py
-CATALOG_NAME = "rtpa_catalog"
-SCHEMA_NAME = "payor_pa"
-GENIE_SPACE_ID = "your-genie-space-id"
-KNOWLEDGE_ASSISTANT_ENDPOINT_ID = "your-ka-endpoint"
-```
+- Set catalog and schema names
+- Configure Genie space ID
+- Set Knowledge Assistant endpoint
+- Runtime: ~2 minutes
 
 **Step 3: Deploy Application**
-```bash
-pip install -r requirements.txt
-streamlit run enhanced_healthcare_payor_app_mcp.py
-```
+- Install dependencies
+- Launch Streamlit provider portal
+- Runtime: ~5 minutes
 
 **Step 4: Validate with Test Suite**
-```bash
-python test_pa_tools.py
-# Runs automated tests for all components
-# Validates UC Functions, Genie queries, Knowledge Assistant
-# Confirms end-to-end decision flow
-```
+- Run automated tests for all components
+- Validate UC Functions, Genie queries, Knowledge Assistant
+- Confirm end-to-end decision flow
+- Runtime: ~8 minutes
 
 ### Production Deployment Options
 
@@ -428,159 +409,69 @@ All options maintain the same governance, audit, and compliance features.
 
 ### Agent Architecture
 
-The orchestration layer uses LangChain with custom MCP tool wrappers:
+The orchestration layer uses LangChain with custom MCP tool wrappers. The RTPA Agent:
 
-```python
-class RTPAAgent:
-    """Real-Time Prior Authorization Agent"""
-    
-    def __init__(self):
-        # Initialize MCP clients with governance
-        self.uc_functions = get_uc_functions_mcp_client()
-        self.genie = get_genie_mcp_client()
-        self.knowledge_assistant = get_knowledge_assistant_mcp_client()
-        
-        # Create tool wrappers
-        self.tools = [
-            create_uc_functions_tools(self.uc_functions),
-            create_genie_tool(self.genie),
-            create_knowledge_assistant_tool(self.knowledge_assistant)
-        ]
-        
-        # Initialize LLM for orchestration
-        self.llm = workspace_client.serving_endpoints.get_open_ai_client()
-        
-        # Setup audit logging
-        self.audit_log = []
-    
-    def chat(self, user_query: str) -> Dict:
-        """Process PA request with full audit trail"""
-        
-        # Log request
-        self.audit_log.append({
-            "timestamp": datetime.now(),
-            "action": "request_received",
-            "query": user_query
-        })
-        
-        # Agent determines which tools to use
-        response = self.llm.chat.completions.create(
-            model=AI_MODEL_NAME,
-            messages=[
-                {"role": "system", "content": PA_SYSTEM_PROMPT},
-                {"role": "user", "content": user_query}
-            ],
-            tools=self.tools,
-            tool_choice="auto"
-        )
-        
-        # Execute tool calls and log each one
-        for tool_call in response.tool_calls:
-            self.audit_log.append({
-                "timestamp": datetime.now(),
-                "action": "tool_invocation",
-                "tool": tool_call.function.name,
-                "arguments": tool_call.function.arguments
-            })
-            
-            # Execute and get result
-            result = self.execute_tool(tool_call)
-            
-            self.audit_log.append({
-                "timestamp": datetime.now(),
-                "action": "tool_result",
-                "tool": tool_call.function.name,
-                "result": result
-            })
-        
-        # Generate decision with explanation
-        decision = self.make_decision(response, self.audit_log)
-        
-        return {
-            "decision": decision["verdict"],
-            "confidence": decision["confidence"],
-            "explanation": decision["reasoning"],
-            "audit_trail": self.audit_log,
-            "data_lineage": decision["sources"]
-        }
-```
+1. **Initializes MCP clients** with governance for UC Functions, Genie, and Knowledge Assistant
+2. **Creates tool wrappers** that the LLM can call to gather information
+3. **Maintains audit logs** of every action, tool invocation, and result
+4. **Generates decisions** with complete transparency and data lineage
+
+**[SCREENSHOT PLACEHOLDER: Agent Execution Flow]**
+*Caption: Sequence diagram showing request received → tools invoked → results gathered → decision made → audit trail generated*
 
 ### Decision Logic with Business Rules
 
-The decision engine applies explicit business rules that clinical leadership can modify:
+The decision engine applies explicit business rules that clinical leadership can configure:
 
-```python
-def make_decision(self, context: Dict) -> Dict:
-    """Apply business rules to determine PA decision"""
-    
-    # Rule 1: Emergency override
-    if context["urgency"] == "EMERGENCY":
-        return {
-            "verdict": "APPROVED",
-            "confidence": 100,
-            "reasoning": "Emergency procedure - immediate approval with retrospective review",
-            "rule_applied": "EMERGENCY_OVERRIDE"
-        }
-    
-    # Rule 2: High-cost threshold
-    if context["estimated_cost"] > 20000:
-        return {
-            "verdict": "PENDING_REVIEW",
-            "confidence": None,
-            "reasoning": f"Cost ${context['estimated_cost']} exceeds review threshold. Routed to clinical reviewer.",
-            "rule_applied": "HIGH_COST_REVIEW"
-        }
-    
-    # Rule 3: Guideline matching with confidence threshold
-    if context["guideline_match"] and context["confidence"] > 90:
-        return {
-            "verdict": "APPROVED",
-            "confidence": context["confidence"],
-            "reasoning": f"Matches clinical guideline {context['guideline_id']} with {context['confidence']}% confidence",
-            "rule_applied": "GUIDELINE_AUTO_APPROVE"
-        }
-    
-    # Rule 4: Default to human review for uncertainty
-    return {
-        "verdict": "PENDING_REVIEW",
-        "confidence": context.get("confidence", 0),
-        "reasoning": "Insufficient confidence for auto-decision. Routed to clinical reviewer.",
-        "rule_applied": "DEFAULT_REVIEW"
-    }
-```
+**Rule 1: Emergency Override**
+- If urgency = "EMERGENCY" → Immediate approval with retrospective review
+- Example: Cardiac stent for STEMI
+
+**Rule 2: High-Cost Threshold**
+- If estimated cost > $20,000 → Route to clinical reviewer
+- Example: Total knee replacement ($45K)
+
+**Rule 3: Guideline Matching with Confidence**
+- If guideline matches AND confidence > 90% → Auto-approve
+- Example: Routine office visit (98% confidence)
+
+**Rule 4: Default to Human Review**
+- If uncertain → Route to clinical reviewer
+- Ensures complex cases get human attention
+
+**[SCREENSHOT PLACEHOLDER: Business Rules Configuration]**
+*Caption: Configuration interface showing editable thresholds, emergency procedure codes, and confidence levels that clinical leadership can adjust*
 
 These rules are configurable, versioned, and audited—no hidden logic.
 
 ## Governance and Compliance: Built-In, Not Bolted-On
 
-Unity Catalog provides enterprise-grade governance as a platform feature:
+Unity Catalog provides enterprise-grade governance as a platform feature, not an afterthought.
 
-**Data Access Controls**
-```sql
--- Column-level security for PHI
-GRANT SELECT ON TABLE rtpa_catalog.payor_pa.members 
-    COLUMNS (member_id, plan_type, coverage_status)
-TO ROLE pa_reviewers;
+**[SCREENSHOT PLACEHOLDER: Unity Catalog Access Controls]**
+*Caption: Column-level security configuration showing PHI fields restricted to authorized roles, with audit logging enabled for all access*
 
--- Restrict access to sensitive columns
-REVOKE SELECT ON TABLE rtpa_catalog.payor_pa.members
-    COLUMNS (ssn, detailed_medical_history)
-FROM ROLE pa_reviewers;
-```
+### Data Access Controls
+- **Fine-grained permissions**: Control access to specific tables, columns, and functions
+- **Role-based security**: PA reviewers see only what they need for their role
+- **PHI protection**: Sensitive columns (SSN, detailed medical history) restricted
 
-**Data Lineage**
+### Data Lineage
 - Unity Catalog automatically tracks data lineage from source tables through functions to decisions
 - Lineage graphs show exactly which patient records contributed to each PA decision
 - Audit logs capture who accessed what data, when, and for what purpose
 
-**HIPAA Compliance**
-- All data access logged with user attribution
-- Column-level masking for sensitive fields
-- Encryption at rest and in transit
-- Access controls enforced at platform level
-- Audit reports generated automatically
+**[SCREENSHOT PLACEHOLDER: Complete Data Lineage]**
+*Caption: Data lineage graph for a PA decision showing data flow from members table → eligibility function → decision output, with all access points logged*
 
-**Explainable Decisions**
+### HIPAA Compliance Built-In
+- ✓ All data access logged with user attribution
+- ✓ Column-level masking for sensitive fields
+- ✓ Encryption at rest and in transit
+- ✓ Access controls enforced at platform level
+- ✓ Audit reports generated automatically
+
+### Explainable Decisions
 Every PA decision includes:
 - List of data sources consulted
 - Specific guidelines or policies applied
@@ -591,6 +482,9 @@ Every PA decision includes:
 ## Real ROI: Measurable Business Value
 
 After 90 days in production with a regional health plan:
+
+**[SCREENSHOT PLACEHOLDER: ROI Dashboard]**
+*Caption: Executive dashboard showing key metrics: 90% approval rate, 3.22s average processing time, $40 savings per PA, 28% increase in provider satisfaction, zero HIPAA violations*
 
 ### Operational Efficiency
 - **Throughput**: 50 PA requests in pilot, capacity for 1000s per day
