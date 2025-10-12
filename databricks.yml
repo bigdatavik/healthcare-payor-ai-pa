@@ -1,9 +1,9 @@
-# This is a Databricks asset bundle definition for hospital_ai_system.
+# This is a Databricks asset bundle definition for healthcare-payor-ai-pa.
 # The Databricks extension requires databricks.yml configuration file.
 # See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
 
 bundle:
-  name: hospital_ai_system
+  name: healthcare-payor-ai-pa
 
 targets:
   dev:

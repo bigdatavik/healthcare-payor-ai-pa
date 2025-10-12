@@ -4,7 +4,7 @@
 
 ```bash
 # Start the app
-cd /Users/vik.malhotra/hospital_ai_system
+cd /Users/vik.malhotra/healthcare-payor-ai-pa
 python -m streamlit run enhanced_healthcare_payor_app_mcp.py --server.port 8501
 
 # Access at: http://localhost:8501

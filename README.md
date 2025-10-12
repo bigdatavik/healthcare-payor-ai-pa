@@ -69,7 +69,7 @@
 ```bash
 # Clone the repository
 git clone <your-repo-url>
-cd hospital_ai_system
+cd healthcare-payor-ai-pa
 
 # Update config.py with your settings
 CATALOG_NAME = "rtpa_catalog"
@@ -164,7 +164,7 @@ python -m streamlit run enhanced_healthcare_payor_app_mcp.py
 ### **Core Application**
 
 ```
-hospital_ai_system/
+healthcare-payor-ai-pa/
 ├── enhanced_healthcare_payor_app_mcp.py    # Main Streamlit app
 ├── config.py                                # Configuration
 ├── pages/

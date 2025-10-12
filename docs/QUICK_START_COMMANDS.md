@@ -12,7 +12,7 @@ The notebook `notebooks/define_rtpa_uc_tables_and_functions.ipynb` handles every
 
 ```bash
 # Navigate to project
-cd /Users/vik.malhotra/hospital_ai_system
+cd /Users/vik.malhotra/healthcare-payor-ai-pa
 
 # Verify config.py has correct settings
 cat config.py | grep -E "CATALOG_NAME|SCHEMA_NAME|DATABRICKS_PROFILE"
@@ -143,7 +143,7 @@ CREATE SCHEMA rtpa_catalog.payor_pa;
 
 ```bash
 # Remove compiled Python files
-cd /Users/vik.malhotra/hospital_ai_system
+cd /Users/vik.malhotra/healthcare-payor-ai-pa
 find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null
 find . -name "*.pyc" -delete
 
