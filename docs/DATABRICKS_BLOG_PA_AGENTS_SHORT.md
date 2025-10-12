@@ -124,9 +124,6 @@ Our proof-of-concept pilot with synthetic data demonstrates the potential busine
 - Emergency procedures approved immediately with retrospective review
 - Any AI decision can be overridden by authorized reviewers
 
-**[SCREENSHOT: Data Lineage View]**  
-*Unity Catalog lineage graph showing exactly which member records, clinical guidelines, and historical cases contributed to the PA decision—complete transparency*
-
 ---
 
 ## Addressing the AI Trust Gap
