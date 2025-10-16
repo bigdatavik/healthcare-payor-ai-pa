@@ -225,7 +225,7 @@ def main():
     tab1, tab2 = st.tabs(["💬 Chat Assistant", "📊 Analytics"])
     
     with tab1:
-        st.header("AI Assistant with MCP Integration")
+        st.header("AI Assistant with MAS")
         
         # Example questions - Always visible above the search bar
         with st.expander("💡 Example Questions - Copy and paste to get started", expanded=False):
