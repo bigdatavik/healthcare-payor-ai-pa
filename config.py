@@ -41,13 +41,22 @@ KNOWLEDGE_ASSISTANT_ENDPOINT_ID = "ka-497662ab-endpoint"  # Update this for your
 # AI MODEL CONFIGURATION
 # =============================================================================
 
-# AI Model Configuration for LLM
+# AI Model Configuration for LLM (used for generic chat on main page)
 AI_MODEL_NAME = "databricks-meta-llama-3-1-8b-instruct"  # Update this for your preferred model
 
 # Alternative models you can use:
 # - "databricks-meta-llama-3-1-70b-instruct" (larger, more capable)
 # - "databricks-dbrx-instruct" (Databricks optimized model)
 # - "databricks-mixtral-8x7b-instruct" (Mixtral model)
+
+# =============================================================================
+# MULTIAGENT ORCHESTRATOR (MAS) CONFIGURATION
+# =============================================================================
+
+# Multiagent Orchestrator Endpoint Configuration
+# The MAS endpoint coordinates Genie, UC Functions, and Knowledge Assistant
+MAS_ENDPOINT_NAME = "mas-0d37ae7e-endpoint"  # Update this for your MAS endpoint
+MAS_MODEL_NAME = "mas-0d37ae7e-endpoint"  # Model identifier for MAS endpoint
 
 # =============================================================================
 # CLOUD DEPLOYMENT CONFIGURATION
@@ -64,6 +73,8 @@ WORKSPACE_HOSTNAME = os.getenv("WORKSPACE_HOSTNAME", WORKSPACE_HOSTNAME)
 GENIE_SPACE_ID = os.getenv("GENIE_SPACE_ID", GENIE_SPACE_ID)
 KNOWLEDGE_ASSISTANT_ENDPOINT_ID = os.getenv("KNOWLEDGE_ASSISTANT_ENDPOINT_ID", KNOWLEDGE_ASSISTANT_ENDPOINT_ID)
 AI_MODEL_NAME = os.getenv("AI_MODEL_NAME", AI_MODEL_NAME)
+MAS_ENDPOINT_NAME = os.getenv("MAS_ENDPOINT_NAME", MAS_ENDPOINT_NAME)
+MAS_MODEL_NAME = os.getenv("MAS_MODEL_NAME", MAS_MODEL_NAME)
 
 # In cloud environments, set WORKSPACE_HOSTNAME to auto-detect if not provided
 if not WORKSPACE_HOSTNAME or WORKSPACE_HOSTNAME == "":
@@ -84,7 +95,9 @@ def validate_config():
         "SCHEMA_NAME": SCHEMA_NAME,
         "GENIE_SPACE_ID": GENIE_SPACE_ID,
         "KNOWLEDGE_ASSISTANT_ENDPOINT_ID": KNOWLEDGE_ASSISTANT_ENDPOINT_ID,
-        "AI_MODEL_NAME": AI_MODEL_NAME
+        "AI_MODEL_NAME": AI_MODEL_NAME,
+        "MAS_ENDPOINT_NAME": MAS_ENDPOINT_NAME,
+        "MAS_MODEL_NAME": MAS_MODEL_NAME
     }
     
     # WORKSPACE_HOSTNAME and DATABRICKS_PROFILE are optional - can be auto-detected in cloud environments
@@ -110,3 +123,5 @@ if __name__ == "__main__":
     print(f"Genie Space: {GENIE_SPACE_ID}")
     print(f"Knowledge Assistant Endpoint: {KNOWLEDGE_ASSISTANT_ENDPOINT_ID}")
     print(f"AI Model: {AI_MODEL_NAME}")
+    print(f"MAS Endpoint: {MAS_ENDPOINT_NAME}")
+    print(f"MAS Model: {MAS_MODEL_NAME}")

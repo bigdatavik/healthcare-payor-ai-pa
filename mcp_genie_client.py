@@ -1,6 +1,12 @@
 """
 Genie MCP Server Integration for Healthcare Payor AI System
 Implements managed MCP server for Genie space queries
+
+⚠️ DEPRECATED: This module is deprecated. Use mcp_mas_client.py instead.
+The Multiagent Orchestrator (MAS) now handles Genie, UC Functions, and Knowledge Assistant
+in a unified orchestration layer.
+
+Kept for reference only.
 """
 
 import os

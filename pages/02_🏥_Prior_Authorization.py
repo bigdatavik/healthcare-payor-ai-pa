@@ -21,91 +21,35 @@ from config import (
     AI_MODEL_NAME
 )
 
-# Import MCP clients
-from mcp_genie_client import get_genie_mcp_client, create_genie_tool_for_langchain
-from mcp_uc_functions_client import get_uc_functions_mcp_client, create_uc_functions_tools_for_langchain
-from mcp_knowledge_assistant_client import get_knowledge_assistant_mcp_client, create_knowledge_assistant_tool_for_langchain
+# Import MAS client (replaces individual MCP clients)
+from mcp_mas_client import get_mas_client
 
 # Databricks imports
 from databricks.sdk import WorkspaceClient
 
 class RTPAAgent:
-    """Real-Time Prior Authorization Agent with all MCP tools"""
+    """Real-Time Prior Authorization Agent using MAS"""
     
     def __init__(self):
         self.workspace_client = None
-        self.genie_client = None
-        self.uc_functions_client = None
-        self.knowledge_assistant_client = None
-        self.tools = []
-        self.llm_client = None
-        self.tool_map = {}
+        self.mas_client = None
         self.memory = []
         self._setup()
     
     def _setup(self):
-        """Setup all clients"""
+        """Setup MAS client"""
         try:
             if DATABRICKS_PROFILE == "auto-detect":
                 self.workspace_client = WorkspaceClient()
             else:
                 self.workspace_client = WorkspaceClient(profile=DATABRICKS_PROFILE)
             
-            # Initialize MCP clients - they handle their own workspace client setup
-            self.genie_client = get_genie_mcp_client()
-            self.uc_functions_client = get_uc_functions_mcp_client()
-            self.knowledge_assistant_client = get_knowledge_assistant_mcp_client(self.workspace_client)
+            # Initialize MAS client (replaces individual MCP clients)
+            self.mas_client = get_mas_client()
             
-            # Setup tools and agent for chat functionality
-            self._setup_tools()
-            self._setup_agent()
         except Exception as e:
-            st.error(f"Error setting up clients: {e}")
+            st.error(f"Error setting up MAS client: {e}")
     
-    def _setup_tools(self):
-        """Setup tools from MCP servers"""
-        self.tools = []
-        
-        try:
-            # Add Genie MCP tool
-            if self.genie_client:
-                if self.genie_client.mcp_client:
-                    genie_tool = create_genie_tool_for_langchain(self.genie_client)
-                    self.tools.append(genie_tool)
-            
-            # Add UC Functions MCP tools
-            if self.uc_functions_client and self.uc_functions_client.mcp_client:
-                uc_tools = create_uc_functions_tools_for_langchain(self.uc_functions_client)
-                self.tools.extend(uc_tools)
-            
-            # Add Knowledge Assistant tool
-            if self.knowledge_assistant_client and self.knowledge_assistant_client.knowledge_client:
-                knowledge_tool = create_knowledge_assistant_tool_for_langchain(self.knowledge_assistant_client)
-                self.tools.append(knowledge_tool)
-                
-        except Exception as e:
-            # Silent fail - tools will be empty but direct calls still work
-            pass
-    
-    def _setup_agent(self):
-        """Setup a simple agent with MCP tools"""
-        try:
-            if not self.tools:
-                # No tools available, but that's ok - direct calls will still work
-                return
-            
-            # Create LLM client
-            self.llm_client = self.workspace_client.serving_endpoints.get_open_ai_client()
-            
-            # Create tool mapping
-            self.tool_map = {tool.name: tool for tool in self.tools}
-            
-            # Initialize memory
-            self.memory = []
-            
-        except Exception as e:
-            # Silent fail - agent won't work but direct calls will
-            pass
     
     def _clean_response_content(self, content: str) -> str:
         """Clean up response content to remove technical clutter"""
@@ -148,123 +92,44 @@ class RTPAAgent:
         return cleaned_content
     
     def chat(self, user_input: str) -> str:
-        """Enhanced chat with MCP tools"""
+        """Enhanced chat using MAS orchestrator"""
         try:
-            if not self.llm_client:
-                return "Agent not initialized. Please try using Quick Lookup instead."
+            if not self.mas_client:
+                return "MAS client not initialized. Please try using Quick Lookup instead."
             
-            # Convert tools to OpenAI format
-            openai_tools = []
-            for tool in self.tools:
-                tool_spec = {
-                    "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description,
-                        "parameters": tool.args_schema.model_json_schema() if hasattr(tool.args_schema, 'model_json_schema') else {}
-                    }
-                }
-                openai_tools.append(tool_spec)
+            # Build conversation history for MAS
+            conversation_history = []
             
-            # Prepare messages
-            messages = [{"role": "system", "content": """You are a helpful AI assistant for healthcare prior authorization operations. 
-            When responding to users:
-            1. Show only the final, clean results
-            2. Do not display technical function calls or internal processing details
-            3. Present data in a clear, readable format
-            4. Avoid duplicate information or redundant explanations
-            5. Be concise and professional
-            Use the available tools to help users with prior authorization inquiries, member information, and clinical guidelines."""}]
+            # Add last 10 messages from memory for context
+            for msg in self.memory[-10:]:
+                if isinstance(msg, dict) and "role" in msg and "content" in msg:
+                    conversation_history.append({
+                        "role": msg["role"],
+                        "content": msg["content"]
+                    })
             
-            # Add conversation history
-            for msg in self.memory[-10:]:  # Keep last 10 messages
-                messages.append(msg)
+            # Query MAS with conversation history
+            result = self.mas_client.query_mas(user_input, conversation_history)
             
-            # Add current user message
-            messages.append({"role": "user", "content": user_input})
-            
-            # Call LLM with tools
-            response = self.llm_client.chat.completions.create(
-                model=AI_MODEL_NAME,
-                messages=messages,
-                tools=openai_tools,
-                tool_choice="auto"
-            )
-            
-            message = response.choices[0].message
-            
-            # Handle tool calls
-            if message.tool_calls:
-                # Add assistant message to memory
-                self.memory.append({"role": "assistant", "content": message.content, "tool_calls": message.tool_calls})
-                
-                # Execute tool calls
-                tool_results = []
-                for tool_call in message.tool_calls:
-                    tool_name = tool_call.function.name
-                    tool_args = json.loads(tool_call.function.arguments)
-                    
-                    if tool_name in self.tool_map:
-                        try:
-                            tool = self.tool_map[tool_name]
-                            result = tool._run(**tool_args)
-                            tool_results.append({
-                                "tool_call_id": tool_call.id,
-                                "role": "tool",
-                                "name": tool_name,
-                                "content": result
-                            })
-                        except Exception as e:
-                            # Show user-friendly error messages based on tool type
-                            if "uc_functions" in tool_name.lower():
-                                error_msg = f"Unable to find data in UC Functions database. Trying alternative data sources..."
-                            elif "genie" in tool_name.lower():
-                                error_msg = f"Genie analysis unavailable. Trying other methods..."
-                            else:
-                                error_msg = f"Tool temporarily unavailable. Trying alternative approach..."
-                            
-                            tool_results.append({
-                                "tool_call_id": tool_call.id,
-                                "role": "tool", 
-                                "name": tool_name,
-                                "content": error_msg
-                            })
-                    else:
-                        tool_results.append({
-                            "tool_call_id": tool_call.id,
-                            "role": "tool",
-                            "name": tool_name,
-                            "content": f"Tool {tool_name} not found"
-                        })
-                
-                # Add tool results to conversation
-                messages.extend(tool_results)
-                
-                # Get final response
-                final_response = self.llm_client.chat.completions.create(
-                    model=AI_MODEL_NAME,
-                    messages=messages
-                )
-                
-                final_content = final_response.choices[0].message.content
+            if result["success"]:
+                response_text = result["result"]
                 
                 # Clean up the response to remove technical clutter
-                final_content = self._clean_response_content(final_content)
-                
-                # Add success message if Genie was used successfully
-                successful_tools = [result for result in tool_results if "genie" in result.get("name", "").lower() and "error" not in str(result.get("content", "")).lower()]
-                if successful_tools:
-                    final_content = f"✅ Found the answer using Genie AI analysis:\n\n{final_content}"
+                response_text = self._clean_response_content(response_text)
                 
                 # Add to memory
-                self.memory.extend(tool_results)
-                self.memory.append({"role": "assistant", "content": final_content})
+                self.memory.append({"role": "user", "content": user_input})
+                self.memory.append({"role": "assistant", "content": response_text})
                 
-                return final_content
+                return response_text
             else:
-                # No tool calls, return direct response
-                self.memory.append({"role": "assistant", "content": message.content})
-                return message.content
+                error_message = f"I apologize, but I encountered an error: {result.get('error', 'Unknown error')}. Please try rephrasing your question or use Quick Lookup for simple member searches."
+                
+                # Add to memory
+                self.memory.append({"role": "user", "content": user_input})
+                self.memory.append({"role": "assistant", "content": error_message})
+                
+                return error_message
                 
         except Exception as e:
             return f"I apologize, but I encountered an error: {str(e)}. Please try rephrasing your question or use Quick Lookup for simple member searches."
@@ -382,24 +247,17 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
     st.markdown("---")
     st.markdown("## 🤖 PA Decision Analysis")
     
-    # Step 1: Check eligibility via UC Functions
+    # Step 1: Check eligibility via MAS
     eligibility_result = ""
     eligibility_status = "Unknown"
     with st.status("Checking member eligibility..."):
         try:
-            result = st.session_state.rtpa_agent.uc_functions_client.check_pa_eligibility(
-                member_id=member_id,
-                service_date=datetime.now().strftime('%Y-%m-%d')
-            )
+            query = f"Check prior authorization eligibility for member ID {member_id} for service date {datetime.now().strftime('%Y-%m-%d')}"
+            result = st.session_state.rtpa_agent.mas_client.query_mas(query)
+            
             if result.get('success'):
-                # Extract text from TextContent if present
-                result_data = result.get('result', [])
-                if result_data and hasattr(result_data[0], 'text'):
-                    eligibility_result = result_data[0].text
-                    eligibility_status = "Verified"
-                else:
-                    eligibility_result = str(result_data)
-                    eligibility_status = "Verified"
+                eligibility_result = result.get('result', '')
+                eligibility_status = "Verified"
                 st.write(f"✅ Member Eligible - {eligibility_status}")
             else:
                 eligibility_result = "Unable to verify"
@@ -408,64 +266,53 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
             eligibility_result = f"Error: {str(e)}"
             st.write(f"⚠️ Eligibility check unavailable")
     
-    # Step 2: Get clinical guidelines via UC Functions
+    # Step 2: Get clinical guidelines via MAS
     guideline_result = ""
     has_guidelines = False
     with st.status("Checking clinical guidelines..."):
         try:
-            result = st.session_state.rtpa_agent.uc_functions_client.get_clinical_guideline(
-                procedure_code=procedure_code
-            )
+            query = f"Get clinical guidelines for procedure code {procedure_code}"
+            result = st.session_state.rtpa_agent.mas_client.query_mas(query)
+            
             if result.get('success'):
-                result_data = result.get('result', [])
-                if result_data and hasattr(result_data[0], 'text'):
-                    text = result_data[0].text
-                    if "<Empty output>" not in text:
-                        guideline_result = text
-                        has_guidelines = True
-                        st.write(f"✅ Guidelines found for procedure {procedure_code}")
-                    else:
-                        st.write(f"ℹ️ No specific guidelines on file for procedure {procedure_code}")
+                guideline_result = result.get('result', '')
+                if guideline_result and "no guidelines" not in guideline_result.lower():
+                    has_guidelines = True
+                    st.write(f"✅ Guidelines found for procedure {procedure_code}")
                 else:
-                    st.write(f"ℹ️ No guidelines data available")
+                    st.write(f"ℹ️ No specific guidelines on file for procedure {procedure_code}")
             else:
                 st.write(f"ℹ️ Guidelines lookup unavailable")
         except Exception as e:
             st.write(f"ℹ️ Guidelines check skipped")
     
-    # Step 3: Check similar cases via UC Functions
+    # Step 3: Check similar cases via MAS
     similar_cases = ""
     has_similar_cases = False
     with st.status("Analyzing similar PA cases..."):
         try:
-            result = st.session_state.rtpa_agent.uc_functions_client.get_similar_pa_cases(
-                procedure_code=procedure_code,
-                limit=5
-            )
+            query = f"Find similar prior authorization cases for procedure code {procedure_code}, limit to 5 cases"
+            result = st.session_state.rtpa_agent.mas_client.query_mas(query)
+            
             if result.get('success'):
-                result_data = result.get('result', [])
-                if result_data and hasattr(result_data[0], 'text'):
-                    text = result_data[0].text
-                    if "<Empty output>" not in text:
-                        similar_cases = text
-                        has_similar_cases = True
-                        st.write(f"✅ Found similar PA cases")
-                    else:
-                        st.write(f"ℹ️ No similar cases on file")
+                similar_cases = result.get('result', '')
+                if similar_cases and "no similar cases" not in similar_cases.lower():
+                    has_similar_cases = True
+                    st.write(f"✅ Found similar PA cases")
                 else:
-                    st.write(f"ℹ️ No similar cases data available")
+                    st.write(f"ℹ️ No similar cases on file")
             else:
                 st.write(f"ℹ️ Similar cases lookup unavailable")
         except Exception as e:
             st.write(f"ℹ️ Similar cases check skipped")
     
-    # Step 4: Query Knowledge Assistant for policy guidance (Optional - may have config issues)
+    # Step 4: Query MAS for policy guidance (via Knowledge Assistant)
     policy_guidance = ""
-    with st.status("Checking PA policies via Knowledge Assistant..."):
+    with st.status("Checking PA policies via MAS..."):
         try:
             query = f"What are the prior authorization requirements for procedure code {procedure_code}?"
-            result = st.session_state.rtpa_agent.knowledge_assistant_client.query_knowledge(query)
-            if result.get('success') and 'Error' not in result.get('result', ''):
+            result = st.session_state.rtpa_agent.mas_client.query_mas(query)
+            if result.get('success'):
                 policy_guidance = result.get('result', '')
                 st.write(f"✅ Policy guidance retrieved")
             else:
@@ -473,19 +320,19 @@ def process_pa_request(member_id, provider_id, procedure_code, diagnosis_code,
         except Exception as e:
             st.write(f"ℹ️ Policy check skipped (optional)")
     
-    # Step 5: Use Genie for historical analytics (Optional - may have errors in non-interactive contexts)
+    # Step 5: Use MAS for historical analytics (via Genie)
     historical_data = ""
-    with st.status("Analyzing historical data via Genie..."):
+    with st.status("Analyzing historical data via MAS..."):
         try:
             query = f"Show approval rates for procedure {procedure_code} from {CATALOG_NAME}.{SCHEMA_NAME}.prior_authorizations"
-            result = st.session_state.rtpa_agent.genie_client.query_genie(query)
+            result = st.session_state.rtpa_agent.mas_client.query_mas(query)
             if result.get('success'):
                 historical_data = result.get('result', '')
                 st.write(f"✅ Historical analysis retrieved")
             else:
                 st.write(f"ℹ️ Historical analysis unavailable (optional)")
         except Exception as e:
-            st.write(f"ℹ️ Genie analysis skipped (optional)")
+            st.write(f"ℹ️ MAS analysis skipped (optional)")
     
     # AI Decision Logic using all collected data
     final_decision = "APPROVED"
@@ -699,34 +546,34 @@ def create_pa_analytics_tab():
     if 'pa_analytics_data' not in st.session_state:
         with st.spinner(f"Loading PA analytics for {start_date_str} to {end_date_str}..."):
             try:
-                result = st.session_state.rtpa_agent.uc_functions_client.get_pa_analytics(
-                    start_date=start_date_str,
-                    end_date=end_date_str
-                )
+                query = f"Get prior authorization analytics from {start_date_str} to {end_date_str}"
+                result = st.session_state.rtpa_agent.mas_client.query_mas(query)
                 
-                # Extract the actual result from the response dict
-                actual_result = result.get('result', result) if isinstance(result, dict) else result
-                
-                # Parse the result - handle TextContent objects
-                if isinstance(actual_result, list) and len(actual_result) > 0:
-                    # Extract text from TextContent
-                    if hasattr(actual_result[0], 'text'):
-                        text = actual_result[0].text
-                        # Parse the JSON from text
-                        parsed_data = json.loads(text)
-                        # Convert from rows format to dict
-                        if 'rows' in parsed_data and len(parsed_data['rows']) > 0:
-                            row = parsed_data['rows'][0]
-                            data = {
-                                "total_pas": row[0] if row[0] is not None else 0,
-                                "approved": row[1] if row[1] is not None else 0,
-                                "denied": row[2] if row[2] is not None else 0,
-                                "pending_review": row[3] if row[3] is not None else 0,
-                                "avg_decision_time": row[4] if row[4] is not None else 0,
-                                "auto_approval_rate": row[5] if row[5] is not None else 100.0,
-                                "cost_savings": row[6] if row[6] is not None else 0
-                            }
+                # Parse MAS response - try to extract analytics data
+                if result.get('success'):
+                    response_text = result.get('result', '')
+                    # Try to parse JSON from response if available
+                    try:
+                        # MAS might return JSON-formatted data
+                        if '{' in response_text and '}' in response_text:
+                            # Extract JSON from response
+                            import re
+                            json_match = re.search(r'\{[^}]+\}', response_text)
+                            if json_match:
+                                data = json.loads(json_match.group())
+                            else:
+                                # Default empty data
+                                data = {
+                                    "total_pas": 0,
+                                    "approved": 0,
+                                    "denied": 0,
+                                    "pending_review": 0,
+                                    "avg_decision_time": 0,
+                                    "auto_approval_rate": 100.0,
+                                    "cost_savings": 0
+                                }
                         else:
+                            # No JSON in response, use defaults
                             data = {
                                 "total_pas": 0,
                                 "approved": 0,
@@ -736,7 +583,7 @@ def create_pa_analytics_tab():
                                 "auto_approval_rate": 100.0,
                                 "cost_savings": 0
                             }
-                    else:
+                    except:
                         data = {
                             "total_pas": 0,
                             "approved": 0,
@@ -746,16 +593,6 @@ def create_pa_analytics_tab():
                             "auto_approval_rate": 100.0,
                             "cost_savings": 0
                         }
-                elif isinstance(actual_result, str):
-                    data = json.loads(actual_result) if actual_result.startswith('{') else {
-                        "total_pas": 0,
-                        "approved": 0,
-                        "denied": 0,
-                        "pending_review": 0,
-                        "avg_decision_time": 0,
-                        "auto_approval_rate": 100.0,
-                        "cost_savings": 0
-                    }
                 else:
                     data = {
                         "total_pas": 0,
@@ -1245,41 +1082,23 @@ def create_pa_lookup_tab():
                     st.markdown("---")
                     st.markdown(f"### 📊 PAs for Member {member_id}")
                     
-                    # Direct UC Function call (this works!)
-                    result = st.session_state.rtpa_agent.uc_functions_client.lookup_claims(
-                        member_id=member_id
-                    )
+                    # Query MAS for member claims
+                    query = f"Lookup all claims for member ID {member_id}"
+                    result = st.session_state.rtpa_agent.mas_client.query_mas(query)
                     
                     if result.get('success'):
-                        # Display table
-                        results_data = result.get('result')
-                        df = display_pa_results_table(results_data, source="UC Functions")
+                        # Display MAS response
+                        results_text = result.get('result', '')
+                        st.markdown(results_text)
                         
                         # Member info expansion
-                        if df is not None and not df.empty:
-                            with st.expander("👤 Member Information"):
-                                member_result = st.session_state.rtpa_agent.uc_functions_client.lookup_member(
-                                    input_id=member_id
-                                )
-                                if member_result.get('success'):
-                                    member_data = member_result.get('result')
-                                    if member_data and hasattr(member_data[0], 'text'):
-                                        member_text = member_data[0].text
-                                        member_parsed = json.loads(member_text)
-                                        if 'rows' in member_parsed and member_parsed['rows']:
-                                            row = member_parsed['rows'][0]
-                                            cols = member_parsed['columns']
-                                            member_info = dict(zip(cols, row))
-                                            
-                                            mcol1, mcol2 = st.columns(2)
-                                            with mcol1:
-                                                st.write("**Member ID:**", member_info.get('member_id'))
-                                                st.write("**Name:**", member_info.get('member_name', 'N/A'))
-                                                st.write("**DOB:**", str(member_info.get('date_of_birth', 'N/A')))
-                                            with mcol2:
-                                                st.write("**Plan:**", member_info.get('plan_type', 'N/A'))
-                                                st.write("**Status:**", member_info.get('plan_status', 'N/A'))
-                                                st.write("**Effective:**", str(member_info.get('coverage_effective_date', 'N/A')))
+                        with st.expander("👤 Member Information"):
+                            member_query = f"Lookup member information for member ID {member_id}"
+                            member_result = st.session_state.rtpa_agent.mas_client.query_mas(member_query)
+                            if member_result.get('success'):
+                                member_data = member_result.get('result', '')
+                                # Display MAS response as-is (it should format nicely)
+                                st.markdown(member_data)
                     else:
                         st.error(f"❌ Lookup failed: {result.get('error', 'Unknown error')}")
                         st.info("💡 Try a different Member ID (e.g., 1001, 1002, 1003)")
