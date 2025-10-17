@@ -5,7 +5,6 @@ Integrates with Databricks MAS endpoint that coordinates Genie, UC Functions, an
 
 import os
 from typing import Dict, List, Any, Optional
-from openai import OpenAI
 from databricks.sdk import WorkspaceClient
 
 # Make streamlit optional for testing
@@ -60,45 +59,14 @@ class MASClient:
     def _initialize_openai_client(self):
         """Initialize the OpenAI client for MAS endpoint"""
         try:
-            # Get Databricks token
-            databricks_token = self._get_databricks_token()
-            
-            if not databricks_token:
-                st.error("❌ Failed to get Databricks token for MAS client")
-                return
-            
-            # Create OpenAI client pointing to Databricks serving endpoint
-            base_url = f"https://{self.workspace_hostname}/serving-endpoints"
-            
-            self.openai_client = OpenAI(
-                api_key=databricks_token,
-                base_url=base_url
-            )
+            # Use Databricks SDK's built-in OpenAI client
+            # This handles authentication automatically in both local and cloud environments
+            # Works with: OAuth, PAT tokens, managed identity, etc.
+            self.openai_client = self.workspace_client.serving_endpoints.get_open_ai_client()
             
         except Exception as e:
             st.error(f"❌ Failed to initialize MAS client: {e}")
             self.openai_client = None
-    
-    def _get_databricks_token(self) -> Optional[str]:
-        """Get Databricks token from environment or workspace client"""
-        # Try environment variable first
-        token = os.environ.get('DATABRICKS_TOKEN')
-        if token:
-            return token
-        
-        # Try to get from workspace client config
-        try:
-            if hasattr(self.workspace_client.config, 'token'):
-                return self.workspace_client.config.token
-            elif hasattr(self.workspace_client.config, 'authenticate'):
-                # Trigger authentication
-                self.workspace_client.config.authenticate()
-                if hasattr(self.workspace_client.config, 'token'):
-                    return self.workspace_client.config.token
-        except Exception as e:
-            st.warning(f"⚠️ Could not retrieve token from workspace client: {e}")
-        
-        return None
     
     def query_mas(self, query: str, conversation_history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """
