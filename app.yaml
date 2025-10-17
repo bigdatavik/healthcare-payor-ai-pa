@@ -12,16 +12,11 @@ env:
   - name: 'SCHEMA_NAME'
     value: 'payor_pa'
   
-  # Note: DATABRICKS_PROFILE auto-detected in cloud environments
+  # Note: DATABRICKS_PROFILE and WORKSPACE_HOSTNAME auto-detected in cloud environments
   
-  # Genie Configuration
-  - name: 'GENIE_SPACE_ID'
-    value: '01f0a247b824121899e24bfabd8ab29e'
-  
-  # Knowledge Assistant Configuration
-  - name: 'KNOWLEDGE_ASSISTANT_ENDPOINT_ID'
-    value: 'ka-497662ab-endpoint'
-  
-  # AI Model Configuration
-  - name: 'AI_MODEL_NAME'
-    value: 'databricks-meta-llama-3-1-8b-instruct'
+  # Multiagent Orchestrator (MAS) Configuration
+  # MAS coordinates Genie, UC Functions, and Knowledge Assistant internally
+  - name: 'MAS_ENDPOINT_NAME'
+    value: 'mas-0d37ae7e-endpoint'
+  - name: 'MAS_MODEL_NAME'
+    value: 'mas-0d37ae7e-endpoint'
