@@ -14,9 +14,7 @@ from config import (
     CATALOG_NAME, 
     SCHEMA_NAME, 
     DATABRICKS_PROFILE, 
-    WORKSPACE_HOSTNAME,
-    GENIE_SPACE_ID,
-    KNOWLEDGE_ASSISTANT_ENDPOINT_ID
+    WORKSPACE_HOSTNAME
 )
 
 from mcp_mas_client import get_mas_client

@@ -20,34 +20,7 @@ DATABRICKS_PROFILE = "DEFAULT_azure"  # Update this for your profile
 
 # Workspace Configuration
 # Note: In cloud deployment, this is automatically detected by Databricks SDK
-# Only needed for local development and MCP server URLs
 WORKSPACE_HOSTNAME = "adb-984752964297111.11.azuredatabricks.net"  # Update this for your workspace
-
-# =============================================================================
-# GENIE CONFIGURATION
-# =============================================================================
-
-# Genie Space ID
-GENIE_SPACE_ID = "01f0a247b824121899e24bfabd8ab29e"  # Update this for your Genie space
-
-# =============================================================================
-# KNOWLEDGE ASSISTANT CONFIGURATION
-# =============================================================================
-
-# Knowledge Assistant Endpoint ID
-KNOWLEDGE_ASSISTANT_ENDPOINT_ID = "ka-497662ab-endpoint"  # Update this for your Knowledge Assistant endpoint
-
-# =============================================================================
-# AI MODEL CONFIGURATION
-# =============================================================================
-
-# AI Model Configuration for LLM (used for generic chat on main page)
-AI_MODEL_NAME = "databricks-meta-llama-3-1-8b-instruct"  # Update this for your preferred model
-
-# Alternative models you can use:
-# - "databricks-meta-llama-3-1-70b-instruct" (larger, more capable)
-# - "databricks-dbrx-instruct" (Databricks optimized model)
-# - "databricks-mixtral-8x7b-instruct" (Mixtral model)
 
 # =============================================================================
 # MULTIAGENT ORCHESTRATOR (MAS) CONFIGURATION
@@ -70,9 +43,6 @@ CATALOG_NAME = os.getenv("CATALOG_NAME", CATALOG_NAME)
 SCHEMA_NAME = os.getenv("SCHEMA_NAME", SCHEMA_NAME)
 DATABRICKS_PROFILE = os.getenv("DATABRICKS_PROFILE", DATABRICKS_PROFILE)
 WORKSPACE_HOSTNAME = os.getenv("WORKSPACE_HOSTNAME", WORKSPACE_HOSTNAME)
-GENIE_SPACE_ID = os.getenv("GENIE_SPACE_ID", GENIE_SPACE_ID)
-KNOWLEDGE_ASSISTANT_ENDPOINT_ID = os.getenv("KNOWLEDGE_ASSISTANT_ENDPOINT_ID", KNOWLEDGE_ASSISTANT_ENDPOINT_ID)
-AI_MODEL_NAME = os.getenv("AI_MODEL_NAME", AI_MODEL_NAME)
 MAS_ENDPOINT_NAME = os.getenv("MAS_ENDPOINT_NAME", MAS_ENDPOINT_NAME)
 MAS_MODEL_NAME = os.getenv("MAS_MODEL_NAME", MAS_MODEL_NAME)
 
@@ -93,9 +63,6 @@ def validate_config():
     required_configs = {
         "CATALOG_NAME": CATALOG_NAME,
         "SCHEMA_NAME": SCHEMA_NAME,
-        "GENIE_SPACE_ID": GENIE_SPACE_ID,
-        "KNOWLEDGE_ASSISTANT_ENDPOINT_ID": KNOWLEDGE_ASSISTANT_ENDPOINT_ID,
-        "AI_MODEL_NAME": AI_MODEL_NAME,
         "MAS_ENDPOINT_NAME": MAS_ENDPOINT_NAME,
         "MAS_MODEL_NAME": MAS_MODEL_NAME
     }
@@ -116,12 +83,13 @@ def validate_config():
 if __name__ == "__main__":
     validate_config()
     print("✅ Configuration is valid!")
-    print(f"Catalog: {CATALOG_NAME}")
-    print(f"Schema: {SCHEMA_NAME}")
-    print(f"Profile: {DATABRICKS_PROFILE}")
-    print(f"Workspace: {WORKSPACE_HOSTNAME}")
-    print(f"Genie Space: {GENIE_SPACE_ID}")
-    print(f"Knowledge Assistant Endpoint: {KNOWLEDGE_ASSISTANT_ENDPOINT_ID}")
-    print(f"AI Model: {AI_MODEL_NAME}")
-    print(f"MAS Endpoint: {MAS_ENDPOINT_NAME}")
-    print(f"MAS Model: {MAS_MODEL_NAME}")
+    print(f"\n📊 Unity Catalog:")
+    print(f"  Catalog: {CATALOG_NAME}")
+    print(f"  Schema: {SCHEMA_NAME}")
+    print(f"\n🔧 Databricks:")
+    print(f"  Profile: {DATABRICKS_PROFILE}")
+    print(f"  Workspace: {WORKSPACE_HOSTNAME}")
+    print(f"\n🤖 Multiagent Orchestrator (MAS):")
+    print(f"  Endpoint: {MAS_ENDPOINT_NAME}")
+    print(f"  Model: {MAS_MODEL_NAME}")
+    print(f"  Tools: Genie, UC Functions, Knowledge Assistant (coordinated by MAS)")

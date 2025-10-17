@@ -11,10 +11,7 @@ from config import (
     CATALOG_NAME, 
     SCHEMA_NAME, 
     DATABRICKS_PROFILE, 
-    WORKSPACE_HOSTNAME, 
-    GENIE_SPACE_ID,
-    KNOWLEDGE_ASSISTANT_ENDPOINT_ID,
-    AI_MODEL_NAME,
+    WORKSPACE_HOSTNAME,
     validate_config
 )
 
