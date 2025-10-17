@@ -7,7 +7,20 @@ import os
 from typing import Dict, List, Any, Optional
 from openai import OpenAI
 from databricks.sdk import WorkspaceClient
-import streamlit as st
+
+# Make streamlit optional for testing
+try:
+    import streamlit as st
+    HAS_STREAMLIT = True
+except ImportError:
+    HAS_STREAMLIT = False
+    # Create a dummy st object for testing
+    class DummySt:
+        @staticmethod
+        def error(msg): print(f"ERROR: {msg}")
+        @staticmethod
+        def warning(msg): print(f"WARNING: {msg}")
+    st = DummySt()
 
 class MASClient:
     """Client for interacting with Multiagent Orchestrator endpoint"""
