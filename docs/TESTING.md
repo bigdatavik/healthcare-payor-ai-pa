@@ -2,66 +2,55 @@
 
 ## Production Readiness Test Suite
 
-This automated test suite verifies all critical components before deployment.
+This automated test suite verifies all critical components before deployment using the Multiagent Orchestrator (MAS).
 
 ### What It Tests
 
-#### Connection Tests (1-4)
+#### Connection Tests (1-2)
 
 1. **✅ Databricks Workspace Connection**
    - Verifies credentials and connectivity
    - Lists catalogs to confirm access
 
-2. **✅ Genie MCP Server Connection**
-   - Connection health
-   - Tool availability
+2. **✅ MAS Endpoint Connection**
+   - MAS endpoint health check
+   - Verifies unified orchestrator is accessible
+   - Tests integration with Genie, UC Functions, and Knowledge Assistant
 
-3. **✅ UC Functions MCP Server Connection**
-   - Connection health
-   - Function availability (8 functions)
+#### MAS Query Tests (3-5)
 
-4. **✅ Knowledge Assistant Connection**
-   - Endpoint connectivity
-   - Authentication
+3. **✅ MAS Data Queries (UC Functions)**
+   - Natural language queries for data operations
+   - Tests member eligibility, guideline lookup, PA submission
+   - Validates UC Functions integration via MAS
 
-#### Real Query Tests (5-6)
-
-5. **✅ Genie Analytics Query**
-   - Example: "What is the total number of prior authorizations?"
-   - Tests natural language to SQL conversion
-   - Validates data retrieval
-
-6. **✅ Knowledge Assistant Document Search**
+4. **✅ MAS Policy Queries (Knowledge Assistant)**
+   - Natural language queries for policy search
    - Example: "What are the requirements for MRI prior authorization?"
-   - Tests document retrieval
-   - Validates policy search
+   - Tests Knowledge Assistant integration via MAS
 
-#### UC Function Tests (7-11)
+5. **✅ MAS Analytics Queries (Genie)**
+   - Natural language queries for analytics
+   - Example: "What is the total number of prior authorizations?"
+   - Tests Genie integration via MAS
 
-7. **✅ PA Eligibility Check**
-   - Function: `check_pa_eligibility`
-   - Tests member eligibility lookup
+#### PA Scenario Tests (6-9)
+
+6. **✅ PA Eligibility Check Scenario**
+   - Tests member eligibility lookup via MAS
    - Verifies date-based queries
 
-8. **✅ Clinical Guideline Retrieval**
-   - Function: `get_clinical_guideline`
-   - Tests procedure code lookup
-   - Validates guideline data
+7. **✅ Clinical Guideline Lookup**
+   - Tests procedure code lookup via MAS
+   - Validates guideline data retrieval
 
-9. **✅ Similar Cases Search**
-   - Function: `get_similar_pa_cases`
-   - Tests historical PA case lookup
+8. **✅ Similar Cases Search**
+   - Tests historical PA case lookup via MAS
    - Verifies result filtering
 
-10. **✅ PA Analytics**
-    - Function: `get_pa_analytics`
-    - Tests date-range queries
-    - Validates metric calculations
-
-11. **✅ PA Submission**
-    - Function: `submit_pa_request`
-    - Tests end-to-end PA submission
-    - Verifies approval workflow
+9. **✅ Complete PA Request Flow**
+   - Tests end-to-end PA submission via MAS
+   - Verifies approval workflow
 
 ---
 
@@ -69,30 +58,32 @@ This automated test suite verifies all critical components before deployment.
 
 ### Quick Test (Recommended)
 ```bash
-python test_production_readiness.py
+python tests/test_production_readiness.py
 ```
 
 ### Expected Output
 ```
-🧪 PRODUCTION READINESS TEST SUITE
+🧪 PRODUCTION READINESS TEST SUITE (MAS Architecture)
 ================================================================================
 
 [12:34:56] ℹ️ Testing Databricks Workspace Connection...
 [12:34:57] ✅ Connected! Found 5 catalogs
-[12:34:57] ℹ️ Testing Genie MCP Connection...
-[12:34:58] ✅ Genie MCP connected! Tools: 1
-[12:34:58] ℹ️ Testing UC Functions MCP Connection...
-[12:34:59] ✅ UC Functions MCP connected! Functions: 8
-[12:34:59] ℹ️ Testing Knowledge Assistant Connection...
-[12:35:00] ✅ Knowledge Assistant connected!
-[12:35:00] ℹ️ Testing PA Scenarios...
+[12:34:57] ℹ️ Testing MAS Endpoint Connection...
+[12:34:58] ✅ MAS endpoint healthy! Coordinates: Genie, UC Functions, Knowledge Assistant
+[12:34:58] ℹ️ Testing MAS Data Queries...
+[12:34:59] ✅ MAS data queries successful!
+[12:34:59] ℹ️ Testing MAS Policy Queries...
+[12:35:00] ✅ MAS policy queries successful!
+[12:35:00] ℹ️ Testing MAS Analytics Queries...
+[12:35:01] ✅ MAS analytics queries successful!
+[12:35:01] ℹ️ Testing PA Scenarios...
 ...
 
 ================================================================================
 📊 TEST SUMMARY
 ================================================================================
-Total Tests:  11
-✅ Passed:    11
+Total Tests:  9
+✅ Passed:    9
 ❌ Failed:    0
 📈 Pass Rate: 100.0%
 ================================================================================
@@ -130,25 +121,52 @@ Total Tests:  11
 - Verify `.databrickscfg` has valid credentials
 - Test with: `databricks auth profiles`
 
-**❌ Genie MCP Connection Failed**
-- Verify `GENIE_SPACE_ID` in `config.py`
-- Check Genie space exists in workspace
-- Confirm MCP server is enabled
+**❌ MAS Endpoint Connection Failed**
+- Verify `MAS_ENDPOINT_NAME` in `config.py`
+- Check endpoint is deployed and running in Databricks workspace
+- Confirm serving endpoint status in Databricks UI
+- Test manually: `python -c "from mcp_mas_client import get_mas_client; print(get_mas_client().get_health_status())"`
 
-**❌ UC Functions MCP Failed**
+**❌ MAS Authentication Failed**
+- The MAS client uses Databricks SDK's built-in authentication
+- Works automatically in local (PAT), cloud (OAuth), and notebook environments
+- No manual token configuration needed
+- If still failing, check workspace client initialization
+
+**❌ UC Functions Failed (via MAS)**
 - Verify `CATALOG_NAME` and `SCHEMA_NAME` in `config.py`
 - Check catalog/schema exists: `databricks catalogs list`
 - Run setup notebook: `notebooks/define_rtpa_uc_tables_and_functions.ipynb`
-
-**❌ Knowledge Assistant Failed**
-- Verify `KNOWLEDGE_ASSISTANT_ENDPOINT_ID` in `config.py`
-- Check endpoint is running in Databricks workspace
-- Confirm serving endpoint status
+- Test direct SQL access to functions
 
 **❌ PA Scenarios Failed**
-- Ensure UC Functions are working first
+- Ensure MAS endpoint is healthy first
 - Check table data exists in `rtpa_catalog.payor_pa.*`
 - Review function definitions in notebook
+- Try simpler MAS queries to isolate the issue
+
+---
+
+## MAS Authentication
+
+The MAS client uses Databricks SDK's built-in authentication, which automatically works across all environments:
+
+### Local Development
+- Uses `~/.databrickscfg` profile (PAT token)
+- Specify profile in `config.py` via `DATABRICKS_PROFILE`
+- No additional configuration needed
+
+### Databricks Cloud (Apps)
+- Uses OAuth/managed identity automatically
+- No token extraction or manual configuration
+- Seamlessly integrates with Databricks Apps runtime
+
+### Databricks Notebooks
+- Uses notebook execution context
+- Authentication handled by runtime
+- Works out-of-the-box
+
+**Key Benefit:** Single authentication method that works everywhere, no environment-specific code!
 
 ---
 
@@ -160,7 +178,7 @@ For interactive testing, use the Streamlit app:
 ./start_mcp_app.sh
 ```
 
-Then test scenarios from `PA_DEMO_EXAMPLES.md`
+Then test scenarios from `docs/PA_DEMO_EXAMPLES.md`
 
 ---
 
@@ -171,7 +189,7 @@ Add to your deployment pipeline:
 ```yaml
 test:
   script:
-    - python test_production_readiness.py
+    - python tests/test_production_readiness.py
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
@@ -180,10 +198,9 @@ test:
 
 ## Additional Test Scripts
 
-Archived test scripts (development only):
-- `archive/test_scripts/test_all_uc_functions.py` - UC Functions only
-- `archive/test_scripts/test_mcp_direct.py` - Direct MCP testing
-- `archive/test_scripts/debug_mcp_connection.py` - Connection debugging
+Current test scripts:
+- `tests/test_production_readiness.py` - Complete integration test suite (9 tests)
+- `test_pa_tools.py` - PA-specific tool validation
 
 ---
 
@@ -191,7 +208,8 @@ Archived test scripts (development only):
 
 If tests fail and you need help:
 1. Review the specific error messages
-2. Check `config.py` settings
+2. Check `config.py` settings (especially `MAS_ENDPOINT_NAME`)
 3. Verify Databricks workspace setup
-4. Review `RTPA_EXECUTION_GUIDE.md` for setup steps
+4. Review `docs/QUICK_START_COMMANDS.md` for setup steps
+5. Check MAS endpoint status in Databricks workspace
 

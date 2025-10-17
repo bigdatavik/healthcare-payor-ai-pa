@@ -149,22 +149,21 @@ Find PA-001
 
 ## 🔧 System Status Check
 
-### Check MCP Tools
+### Check MAS Orchestrator
 Look at sidebar for:
-- ✅ Genie MCP - Analytics
-- ✅ Knowledge Assistant - Guidelines  
-- ✅ UC Functions (8 tools)
+- ✅ MAS Orchestrator - Unified endpoint
+  - Coordinates: Genie (Analytics), UC Functions (8 tools), Knowledge Assistant (Guidelines)
 
-### Test All UC Functions
+### Test MAS Connection
 ```bash
-python test_all_uc_functions.py
-# Should show: SUMMARY: 5 passed, 0 failed
+python -c "from mcp_mas_client import get_mas_client; print(get_mas_client().get_health_status())"
+# Should show: healthy
 ```
 
-### Debug MCP Connection
+### Run Full Test Suite
 ```bash
-python debug_mcp_connection.py
-# Should show: ✅ Found 8 tools
+python tests/test_production_readiness.py
+# Should show: 9/9 tests passing
 ```
 
 ---
@@ -221,19 +220,29 @@ pkill -f streamlit
 python -m streamlit run enhanced_healthcare_payor_app_mcp.py
 ```
 
-### UC Functions Failing
+### MAS Connection Failing
 ```bash
-# Test connection
-python test_all_uc_functions.py
+# Test MAS endpoint
+python -c "from mcp_mas_client import get_mas_client; print(get_mas_client().get_health_status())"
 
 # If failing, check config
+python -c "from config import *; print(f'MAS: {MAS_ENDPOINT_NAME}, Catalog: {CATALOG_NAME}')"
+```
+
+### UC Functions Failing
+```bash
+# Run tests
+python test_pa_tools.py
+
+# Check config
 python -c "from config import *; print(CATALOG_NAME, SCHEMA_NAME)"
 ```
 
-### MCP Tools Not Loading
-- Check sidebar for error messages
+### MAS Orchestrator Not Working
+- Check sidebar for MAS status (should be green ✅)
+- Verify `MAS_ENDPOINT_NAME` in `config.py`
 - Verify Databricks profile: `databricks configure --list`
-- Test MCP URL in browser (should return 401, not 404)
+- Check MAS endpoint is deployed in Databricks workspace
 
 ---
 
@@ -266,11 +275,10 @@ python -c "from config import *; print(CATALOG_NAME, SCHEMA_NAME)"
 
 ## 💾 Configuration Files
 
-- `config.py` - Main configuration
-- `mcp_uc_functions_client.py` - UC Functions integration
-- `mcp_genie_client.py` - Genie integration
-- `mcp_knowledge_assistant_client.py` - KA integration
+- `config.py` - Main configuration (MAS endpoint, catalog, schema)
+- `mcp_mas_client.py` - MAS orchestrator (coordinates all tools)
 - `pages/02_🏥_Prior_Authorization.py` - PA page
+- `enhanced_healthcare_payor_app_mcp.py` - Main app
 
 ---
 
@@ -280,7 +288,8 @@ python -c "from config import *; print(CATALOG_NAME, SCHEMA_NAME)"
 - **Cost:** ~$5 vs $40-50 (90% reduction)
 - **Approval Rate:** 84% (healthy)
 - **Auto-Decision Rate:** 100%
-- **Tools Integrated:** 8 UC Functions + Genie + KA
+- **Architecture:** Single MAS endpoint (simplified from 3 separate clients)
+- **Tools Integrated:** 8 UC Functions + Genie + Knowledge Assistant
 
 ---
 

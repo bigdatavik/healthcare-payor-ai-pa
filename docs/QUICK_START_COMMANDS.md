@@ -15,12 +15,14 @@ The notebook `notebooks/define_rtpa_uc_tables_and_functions.ipynb` handles every
 cd /Users/vik.malhotra/healthcare-payor-ai-pa
 
 # Verify config.py has correct settings
-cat config.py | grep -E "CATALOG_NAME|SCHEMA_NAME|DATABRICKS_PROFILE"
+cat config.py | grep -E "CATALOG_NAME|SCHEMA_NAME|DATABRICKS_PROFILE|MAS_ENDPOINT"
 
 # Should show:
 # CATALOG_NAME = "rtpa_catalog"
 # SCHEMA_NAME = "payor_pa"
 # DATABRICKS_PROFILE = "DEFAULT_azure"
+# MAS_ENDPOINT_NAME = "mas-xxxx-endpoint"
+# MAS_MODEL_NAME = "mas-xxxx-endpoint"
 ```
 
 ---
@@ -29,11 +31,11 @@ cat config.py | grep -E "CATALOG_NAME|SCHEMA_NAME|DATABRICKS_PROFILE"
 
 ```bash
 # Run the automated test suite
-python test_production_readiness.py
+python tests/test_production_readiness.py
 
 # Expected output:
-# Total Tests:  11
-# ✅ Passed:    11
+# Total Tests:  9
+# ✅ Passed:    9
 # ❌ Failed:    0
 # 📈 Pass Rate: 100.0%
 # 🎉 ALL TESTS PASSED - PRODUCTION READY!
@@ -42,16 +44,14 @@ python test_production_readiness.py
 ### What Gets Tested:
 
 1. Databricks Workspace Connection
-2. Genie MCP Server Connection
-3. UC Functions MCP Server Connection (8 functions)
-4. Knowledge Assistant Connection
-5. Genie Query Example
-6. Knowledge Assistant Query Example
-7. `check_pa_eligibility` function
-8. `get_clinical_guideline` function
-9. `get_similar_pa_cases` function
-10. `get_pa_analytics` function
-11. `submit_pa_request` function
+2. MAS Endpoint Connection (Genie, UC Functions, Knowledge Assistant)
+3. MAS Data Queries (UC Functions)
+4. MAS Policy Queries (Knowledge Assistant)
+5. MAS Analytics Queries (Genie)
+6. PA Eligibility Check Scenario
+7. Clinical Guidelines Lookup
+8. Similar Cases Search
+9. Complete PA Request Flow
 
 ---
 
@@ -201,14 +201,17 @@ databricks workspace list /
 
 ## 🐛 Troubleshooting Commands
 
-### If MCP Connection Fails
+### If MAS Connection Fails
 
 ```bash
 # Verify config
-python -c "from config import *; print(f'Catalog: {CATALOG_NAME}, Schema: {SCHEMA_NAME}')"
+python -c "from config import *; print(f'Catalog: {CATALOG_NAME}, Schema: {SCHEMA_NAME}, MAS: {MAS_ENDPOINT_NAME}')"
 
-# Test UC Functions client
-python -c "from mcp_uc_functions_client import get_uc_functions_mcp_client; client = get_uc_functions_mcp_client(); print(client.get_health_status())"
+# Test MAS client
+python -c "from mcp_mas_client import get_mas_client; client = get_mas_client(); print(client.get_health_status())"
+
+# Test MAS query
+python -c "from mcp_mas_client import get_mas_client; client = get_mas_client(); print(client.query_mas('What is the current approval rate?'))"
 ```
 
 ### If Analytics Don't Load
@@ -216,37 +219,37 @@ python -c "from mcp_uc_functions_client import get_uc_functions_mcp_client; clie
 ```bash
 # Test the analytics function directly
 databricks sql -c "SELECT * FROM rtpa_catalog.payor_pa.get_pa_analytics('2024-01-01', '2024-12-31')"
-```
 
-### Check Genie Space
-
-```bash
-# List Genie spaces (if you have CLI access)
-databricks genie spaces list
+# Or via MAS
+python -c "from mcp_mas_client import get_mas_client; client = get_mas_client(); print(client.query_mas('Show me PA analytics for the last 30 days'))"
 ```
 
 ---
 
 ## 🎯 Quick Demo Commands
 
-### Submit a Test PA (via Python)
+### Submit a Test PA (via MAS)
 
 ```python
 # In Python shell or notebook
-from mcp_uc_functions_client import get_uc_functions_mcp_client
+from mcp_mas_client import get_mas_client
 
-client = get_uc_functions_mcp_client()
+client = get_mas_client()
 
-# Check eligibility
-result = client.check_pa_eligibility("1001", "2024-10-15")
+# Check eligibility (natural language)
+result = client.query_mas("Check prior authorization eligibility for member ID 1001 for service date 2024-10-15")
 print(result)
 
 # Get guideline
-result = client.get_clinical_guideline("73721")
+result = client.query_mas("Get clinical guideline for procedure code 73721")
 print(result)
 
 # Submit PA
-result = client.submit_pa_request("1001", "73721")
+result = client.query_mas("Submit a new PA request for member 1001, procedure code 73721")
+print(result)
+
+# Analytics query
+result = client.query_mas("What is the current PA approval rate?")
 print(result)
 ```
 
@@ -260,20 +263,20 @@ enhanced_healthcare_payor_app_mcp.py  # Main app
 config.py                             # Configuration
 pages/02_🏥_Prior_Authorization.py    # PA page
 
-# MCP Clients
-mcp_genie_client.py                   # Genie MCP
-mcp_uc_functions_client.py            # UC Functions MCP
-mcp_knowledge_assistant_client.py     # Knowledge Assistant
+# MAS Client
+mcp_mas_client.py                     # MAS orchestrator (Genie, UC Functions, Knowledge Assistant)
 
 # Testing
-test_production_readiness.py          # Automated test suite
-TESTING.md                            # Testing guide
+tests/test_production_readiness.py    # Automated test suite
+test_pa_tools.py                      # PA tools validation
+docs/TESTING.md                       # Testing guide
 
 # Documentation
-RTPA_EXECUTION_GUIDE.md              # This guide!
-PA_DEMO_EXAMPLES.md                   # Demo scenarios
-PA_QUICK_REFERENCE.md                 # Quick reference
-PRIOR_AUTH_DEMO_GUIDE.md              # Complete demo guide
+docs/QUICK_START_COMMANDS.md          # This guide!
+docs/PA_DEMO_EXAMPLES.md              # Demo scenarios
+docs/PA_QUICK_REFERENCE.md            # Quick reference
+docs/PRIOR_AUTH_DEMO_GUIDE.md         # Complete demo guide
+docs/MAS_INTEGRATION_PLAN.md          # MAS architecture guide
 
 # Notebooks
 notebooks/define_rtpa_uc_tables_and_functions.ipynb  # Setup notebook
@@ -291,25 +294,29 @@ Your system is working if:
 
 ```bash
 # 1. Tests pass
-python test_production_readiness.py
+python tests/test_production_readiness.py
 # Output: "🎉 ALL TESTS PASSED - PRODUCTION READY!"
 
-# 2. App is accessible
+# 2. MAS endpoint is healthy
+python -c "from mcp_mas_client import get_mas_client; print(get_mas_client().get_health_status())"
+# Output: "healthy"
+
+# 3. App is accessible
 curl -s http://localhost:8501/_stcore/health
 # Output: "ok"
 
-# 3. Functions exist
+# 4. Functions exist
 databricks sql -c "SHOW USER FUNCTIONS IN rtpa_catalog.payor_pa" | wc -l
 # Output: 8 or more
 
-# 4. Data exists
+# 5. Data exists
 databricks sql -c "SELECT COUNT(*) FROM rtpa_catalog.payor_pa.prior_authorizations"
 # Output: 50 or more
 ```
 
 ---
 
-**Last Updated:** October 9, 2025  
+**Last Updated:** October 17, 2025  
 **Total Setup Time:** 15-20 minutes  
-**Tests Passing:** 11/11 (100%) ✅
+**Tests Passing:** 9/9 (100%) ✅
 

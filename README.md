@@ -2,13 +2,13 @@
 
 **AI-Powered Prior Authorization & Healthcare Operations Platform**
 
-[![Databricks](https://img.shields.io/badge/Databricks-MCP%20Integration-red.svg)](https://www.databricks.com/)
+[![Databricks](https://img.shields.io/badge/Databricks-MAS%20Orchestrator-red.svg)](https://www.databricks.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-FF4B4B.svg)](https://streamlit.io/)
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-11%2F11%20Passing-brightgreen.svg)](./TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-9%2F9%20Passing-brightgreen.svg)](./TESTING.md)
 [![Setup Time](https://img.shields.io/badge/Setup%20Time-15--20%20min-orange.svg)](./RTPA_EXECUTION_GUIDE.md)
 
-> **Real-Time Prior Authorization (RTPA)** system powered by Databricks Model Context Protocol (MCP), Unity Catalog Functions, Genie Analytics, and Knowledge Assistant.
+> **Real-Time Prior Authorization (RTPA)** system powered by Databricks Multiagent Orchestrator (MAS) coordinating Genie Analytics, Unity Catalog Functions, and Knowledge Assistant.
 
 ---
 
@@ -22,15 +22,15 @@
 - **Dynamic Search & Analytics** - Real-time PA lookups, status tracking, performance metrics
 
 ### **📊 Advanced Analytics**
-- **Genie MCP Integration** - Natural language queries for healthcare data
+- **MAS Orchestrator** - Unified endpoint for Genie, UC Functions, and Knowledge Assistant
 - **Live Dashboards** - Approval rates, decision times, cost savings, trend analysis
 - **UC Functions** - 8 serverless functions for data operations
 - **Performance Insights** - Auto-approval rates, benchmark comparisons, key takeaways
 
 ### **🧠 AI-Powered Chat Assistant**
-- **Multi-Tool Integration** - Genie, UC Functions, Knowledge Assistant in one interface
+- **Intelligent Tool Routing** - MAS automatically selects optimal tools for each query
 - **Contextual Responses** - Understands healthcare terminology and workflows
-- **Tool Orchestration** - Automatically selects best tools for each query
+- **Seamless Orchestration** - Single endpoint coordinates Genie, UC Functions, Knowledge Assistant
 - **Conversation Memory** - Maintains context across interactions
 
 ### **📚 Knowledge Management**
@@ -76,6 +76,8 @@ CATALOG_NAME = "rtpa_catalog"
 SCHEMA_NAME = "payor_pa"
 DATABRICKS_PROFILE = "DEFAULT_azure"
 WORKSPACE_HOSTNAME = "your-workspace.azuredatabricks.net"
+MAS_ENDPOINT_NAME = "mas-xxxx-endpoint"
+MAS_MODEL_NAME = "mas-xxxx-endpoint"
 
 # Install dependencies
 pip install -r requirements.txt
@@ -85,9 +87,9 @@ pip install -r requirements.txt
 
 ```bash
 # Verify everything works
-python test_production_readiness.py
+python tests/test_production_readiness.py
 
-# Expected: 11/11 tests passing ✅
+# Expected: 9/9 tests passing ✅
 ```
 
 ### **4. Start the App (2 min)**
@@ -125,12 +127,21 @@ python -m streamlit run enhanced_healthcare_payor_app_mcp.py
 │  └──────────────┘  └──────────────┘  └──────────────────┘  │
 └────────────┬────────────────────────────────────────────────┘
              │
+             │ Natural Language Queries
+             │
+        ┌────▼───────────────────────────────────┐
+        │  Multiagent Orchestrator (MAS)         │
+        │  • Automatic Tool Selection            │
+        │  • Query Routing                       │
+        │  • Response Coordination               │
+        └────┬───────────────────────────────────┘
+             │
     ┌────────┴─────────┬──────────────┬──────────────────┐
     │                  │              │                  │
 ┌───▼────┐      ┌──────▼─────┐  ┌────▼──────┐   ┌──────▼─────┐
 │ Genie  │      │   Unity    │  │ Knowledge │   │ Databricks │
-│  MCP   │      │  Catalog   │  │ Assistant │   │   SDK      │
-│        │      │ Functions  │  │    MCP    │   │            │
+│        │      │  Catalog   │  │ Assistant │   │   SDK      │
+│        │      │ Functions  │  │           │   │            │
 └───┬────┘      └──────┬─────┘  └────┬──────┘   └──────┬─────┘
     │                  │              │                  │
     │     ┌────────────┴──────────────┴──────────┐      │
@@ -142,6 +153,7 @@ python -m streamlit run enhanced_healthcare_payor_app_mcp.py
           │  • 5 PA Tables (150+ records)        │
           │  • Genie Space (Analytics)           │
           │  • Knowledge Assistant Endpoint      │
+          │  • MAS Serving Endpoint              │
           └───────────────────────────────────────┘
 ```
 
@@ -150,11 +162,11 @@ python -m streamlit run enhanced_healthcare_payor_app_mcp.py
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | **Frontend** | Streamlit | Web interface & PA workflows |
-| **MCP Clients** | Databricks MCP SDK | Connect to managed MCP servers |
+| **MAS Orchestrator** | Databricks MAS Endpoint | Unified AI agent coordination |
 | **Genie** | Natural Language → SQL | Analytics queries |
 | **UC Functions** | Serverless SQL/Python | PA business logic |
 | **Knowledge Assistant** | RAG | Document & policy search |
-| **LangChain** | Tool orchestration | AI agent framework |
+| **Databricks SDK** | Python SDK | Workspace & endpoint integration |
 | **Unity Catalog** | Data governance | Tables, functions, lineage |
 
 ---
@@ -169,9 +181,7 @@ healthcare-payor-ai-pa/
 ├── config.py                                # Configuration
 ├── pages/
 │   └── 02_🏥_Prior_Authorization.py        # PA interface (1,213 lines)
-├── mcp_genie_client.py                     # Genie MCP integration
-├── mcp_uc_functions_client.py              # UC Functions MCP (8 functions)
-└── mcp_knowledge_assistant_client.py       # Knowledge Assistant MCP
+└── mcp_mas_client.py                       # MAS client (Genie, UC Functions, Knowledge Assistant)
 ```
 
 ### **Data & Setup**
@@ -185,13 +195,13 @@ notebooks/
 ### **Testing & Documentation**
 
 ```
-test_production_readiness.py                # Automated test suite (11 tests)
-TESTING.md                                  # Testing guide
-RTPA_EXECUTION_GUIDE.md                     # Complete setup guide (637 lines)
-QUICK_START_COMMANDS.md                     # All commands reference
-PA_DEMO_EXAMPLES.md                         # 8 test scenarios
-PA_QUICK_REFERENCE.md                       # Quick reference card
-PRIOR_AUTH_DEMO_GUIDE.md                    # Comprehensive demo guide
+tests/test_production_readiness.py          # Automated test suite (9 tests)
+test_pa_tools.py                            # PA tools validation
+docs/TESTING.md                             # Testing guide
+docs/QUICK_START_COMMANDS.md                # All commands reference
+docs/PA_DEMO_EXAMPLES.md                    # 8 test scenarios
+docs/PA_QUICK_REFERENCE.md                  # Quick reference card
+docs/PRIOR_AUTH_DEMO_GUIDE.md               # Comprehensive demo guide
 ```
 
 ### **Utilities**
@@ -209,24 +219,22 @@ requirements.txt                            # Python dependencies
 ### **Automated Test Suite**
 
 ```bash
-python test_production_readiness.py
+python tests/test_production_readiness.py
 ```
 
-**Tests 11 critical components:**
+**Tests 9 critical components:**
 
 1. ✅ Databricks Workspace Connection
-2. ✅ Genie MCP Server (Analytics)
-3. ✅ UC Functions MCP Server (8 functions)
-4. ✅ Knowledge Assistant Connection
-5. ✅ Genie Query Example
-6. ✅ Knowledge Assistant Query Example
-7. ✅ `check_pa_eligibility` - Member eligibility
-8. ✅ `get_clinical_guideline` - Guideline lookup
-9. ✅ `get_similar_pa_cases` - Historical PA search
-10. ✅ `get_pa_analytics` - PA metrics
-11. ✅ `submit_pa_request` - PA submission
+2. ✅ MAS Endpoint Connection (Genie, UC Functions, Knowledge Assistant)
+3. ✅ MAS Data Queries (UC Functions)
+4. ✅ MAS Policy Queries (Knowledge Assistant)
+5. ✅ MAS Analytics Queries (Genie)
+6. ✅ PA Eligibility Check Scenario
+7. ✅ Clinical Guidelines Lookup
+8. ✅ Similar Cases Search
+9. ✅ Complete PA Request Flow
 
-**Expected:** 100% pass rate (11/11) = Production ready! 🎉
+**Expected:** 100% pass rate (9/9) = Production ready! 🎉
 
 See [TESTING.md](./docs/TESTING.md) for detailed testing guide.
 
@@ -253,16 +261,15 @@ See [TESTING.md](./docs/TESTING.md) for detailed testing guide.
 
 ### **Setup & Execution**
 
-- **[RTPA_EXECUTION_GUIDE.md](./docs/RTPA_EXECUTION_GUIDE.md)** - Complete setup guide (15-20 min)
 - **[QUICK_START_COMMANDS.md](./docs/QUICK_START_COMMANDS.md)** - All tested commands
 - **[TESTING.md](./docs/TESTING.md)** - Testing documentation
+- **[MAS_INTEGRATION_PLAN.md](./docs/MAS_INTEGRATION_PLAN.md)** - MAS architecture guide
 
 ### **Demo & Reference**
 
 - **[PA_DEMO_EXAMPLES.md](./docs/PA_DEMO_EXAMPLES.md)** - 8 complete test scenarios
 - **[PA_QUICK_REFERENCE.md](./docs/PA_QUICK_REFERENCE.md)** - Quick copy-paste examples
 - **[PRIOR_AUTH_DEMO_GUIDE.md](./docs/PRIOR_AUTH_DEMO_GUIDE.md)** - Comprehensive demo walkthrough
-- **[RTPA_QUICK_REFERENCE.md](./docs/RTPA_QUICK_REFERENCE.md)** - RTPA quick reference
 
 ---
 
@@ -272,14 +279,14 @@ See [TESTING.md](./docs/TESTING.md) for detailed testing guide.
 
 - **Databricks** - Unified data & AI platform
 - **Unity Catalog** - Data governance & lineage
-- **Databricks MCP** - Model Context Protocol servers
+- **MAS Orchestrator** - Multiagent system for AI coordination
 - **Serverless Compute** - Auto-scaling functions
 
 ### **Frontend & Application**
 
 - **Streamlit** - Web framework
 - **Python 3.11+** - Core language
-- **LangChain** - AI agent orchestration
+- **OpenAI SDK** - MAS endpoint integration
 - **Pandas** - Data manipulation
 
 ### **AI & ML**
@@ -292,8 +299,7 @@ See [TESTING.md](./docs/TESTING.md) for detailed testing guide.
 ### **Development & Testing**
 
 - **pytest** - Testing framework
-- **Databricks SDK** - Python SDK
-- **MCP SDK** - MCP client libraries
+- **Databricks SDK** - Python SDK for workspace integration
 
 ---
 
@@ -329,7 +335,7 @@ databricks apps deploy
 | **Setup Time** | 15-20 minutes |
 | **PA Decision Time** | < 30 seconds avg |
 | **Auto-Approval Rate** | 85-95% |
-| **Test Coverage** | 11/11 tests (100%) |
+| **Test Coverage** | 9/9 tests (100%) |
 | **UC Functions** | 8 serverless functions |
 | **Sample Data** | 150+ records |
 | **Cost per PA** | ~$0.01 (estimate) |
@@ -375,13 +381,14 @@ databricks apps deploy
 
 ## 🤝 Contributing
 
-This is a demo application showcasing Databricks MCP integration. For customization:
+This is a demo application showcasing Databricks MAS orchestrator. For customization:
 
 1. **Fork the repository**
 2. **Modify UC Functions** in the setup notebook
 3. **Customize business rules** in `pages/02_🏥_Prior_Authorization.py`
 4. **Add your data** - Replace sample data with production data
 5. **Update guidelines** - Customize clinical guidelines for your organization
+6. **Extend MAS** - Add additional tools or modify orchestration logic
 
 ---
 
@@ -389,7 +396,7 @@ This is a demo application showcasing Databricks MCP integration. For customizat
 
 - **Documentation:** See `/docs` folder
 - **Issues:** Report bugs or feature requests
-- **Questions:** Check [RTPA_EXECUTION_GUIDE.md](./RTPA_EXECUTION_GUIDE.md)
+- **Questions:** Check [QUICK_START_COMMANDS.md](./docs/QUICK_START_COMMANDS.md)
 
 ---
 
@@ -418,12 +425,12 @@ If you find this project helpful, please give it a ⭐️!
 
 ---
 
-**Last Updated:** October 9, 2025  
-**Version:** 2.0  
+**Last Updated:** October 17, 2025  
+**Version:** 3.0  
 **Status:** ✅ Production Ready  
-**Tests:** 11/11 Passing  
+**Tests:** 9/9 Passing  
 **Setup Time:** 15-20 minutes
 
 ---
 
-**Built with ❤️ using Databricks Model Context Protocol (MCP)**
+**Built with ❤️ using Databricks Multiagent Orchestrator (MAS)**
