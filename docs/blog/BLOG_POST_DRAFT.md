@@ -3,7 +3,7 @@
 **A follow-up to my prior authorization blog: How we simplified our architecture by 60% while improving reliability**
 
 *Date: October 17, 2025*  
-*Author: [Your Name]*  
+*Author: Vik Malhotra*  
 *GitHub: [healthcare-payor-ai-pa](https://github.com/bigdatavik/healthcare-payor-ai-pa) | Branch: pa-mas*
 
 ---
