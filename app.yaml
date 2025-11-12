@@ -8,7 +8,7 @@ env:
   
   # Unity Catalog Configuration
   - name: 'CATALOG_NAME'
-    value: 'rtpa_catalog'
+    value: 'rtpa_catalog_poc_vik'
   - name: 'SCHEMA_NAME'
     value: 'payor_pa'
   
@@ -17,6 +17,6 @@ env:
   # Multiagent Orchestrator (MAS) Configuration
   # MAS coordinates Genie, UC Functions, and Knowledge Assistant internally
   - name: 'MAS_ENDPOINT_NAME'
-    value: 'mas-0d37ae7e-endpoint'
+    value: 'mas-cd023f1b-endpoint'
   - name: 'MAS_MODEL_NAME'
-    value: 'mas-0d37ae7e-endpoint'
+    value: 'mas-cd023f1b-endpoint'

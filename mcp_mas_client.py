@@ -4,6 +4,8 @@ Integrates with Databricks MAS endpoint that coordinates Genie, UC Functions, an
 """
 
 import os
+import json
+import requests
 from typing import Dict, List, Any, Optional
 from databricks.sdk import WorkspaceClient
 
@@ -40,7 +42,8 @@ class MASClient:
         self.profile = profile
         
         # Initialize workspace client
-        if profile == "auto-detect":
+        if profile == "auto-detect" or not profile or profile == "":
+            # In cloud environments, let SDK auto-detect
             self.workspace_client = WorkspaceClient()
         else:
             self.workspace_client = WorkspaceClient(profile=profile)
@@ -52,25 +55,24 @@ class MASClient:
             except:
                 self.workspace_hostname = workspace_hostname
         
-        # Initialize OpenAI client for MAS endpoint
-        self.openai_client = None
-        self._initialize_openai_client()
+        # Get authentication token for API calls
+        self.token = None
+        self._get_token()
     
-    def _initialize_openai_client(self):
-        """Initialize the OpenAI client for MAS endpoint"""
+    def _get_token(self):
+        """Get authentication token from workspace client"""
         try:
-            # Use Databricks SDK's built-in OpenAI client
-            # This handles authentication automatically in both local and cloud environments
-            # Works with: OAuth, PAT tokens, managed identity, etc.
-            self.openai_client = self.workspace_client.serving_endpoints.get_open_ai_client()
-            
+            self.token = self.workspace_client.config.token
+            if not self.token:
+                # Try to get token from SDK authentication
+                self.token = self.workspace_client.config.authenticate()
         except Exception as e:
-            st.error(f"❌ Failed to initialize MAS client: {e}")
-            self.openai_client = None
+            st.error(f"❌ Failed to get authentication token: {e}")
+            self.token = None
     
     def query_mas(self, query: str, conversation_history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """
-        Query the MAS endpoint with natural language
+        Query the MAS endpoint using SDK's authenticated API client
         
         Args:
             query: Natural language query
@@ -79,13 +81,6 @@ class MASClient:
         Returns:
             Dictionary containing query results
         """
-        if not self.openai_client:
-            return {
-                "success": False,
-                "error": "MAS client not initialized",
-                "query": query
-            }
-        
         try:
             # Build input messages
             input_messages = []
@@ -100,14 +95,38 @@ class MASClient:
                 "content": query
             })
             
-            # Call MAS endpoint using responses API
-            response = self.openai_client.responses.create(
-                model=self.mas_model_name,
-                input=input_messages
+            # Use SDK's low-level API client (has proper auth for both local and cloud)
+            # Make direct POST request using SDK's authenticated session
+            endpoint_path = f"/serving-endpoints/{self.mas_endpoint_name}/invocations"
+            
+            payload = {
+                "input": input_messages
+            }
+            
+            # Use SDK's internal do() method which handles authentication
+            response = self.workspace_client.api_client.do(
+                method="POST",
+                path=endpoint_path,
+                data=json.dumps(payload),
+                headers={"Content-Type": "application/json"}
             )
             
-            # Extract response text
-            response_text = response.output[0].content[0].text
+            # Response is already a dict
+            result = response
+            
+            # Extract response text from MAS format: output[0].content[0].text
+            response_text = None
+            
+            if "output" in result and len(result.get("output", [])) > 0:
+                output = result["output"][0]
+                if "content" in output and len(output.get("content", [])) > 0:
+                    response_text = output["content"][0].get("text", str(output))
+                else:
+                    response_text = str(output)
+            elif "predictions" in result:
+                response_text = result["predictions"][0] if result["predictions"] else str(result)
+            else:
+                response_text = str(result)
             
             return {
                 "success": True,
@@ -117,9 +136,14 @@ class MASClient:
             }
             
         except Exception as e:
+            # Log detailed error
+            error_msg = str(e)
+            if HAS_STREAMLIT:
+                st.error(f"MAS Query Error: {error_msg}")
+            
             return {
                 "success": False,
-                "error": str(e),
+                "error": error_msg,
                 "query": query,
                 "tool_used": "MAS Orchestrator"
             }
@@ -127,10 +151,10 @@ class MASClient:
     def get_health_status(self) -> Dict[str, Any]:
         """Check health status of MAS connection"""
         try:
-            if not self.openai_client:
+            if not self.token:
                 return {
                     "status": "unhealthy",
-                    "error": "OpenAI client not initialized",
+                    "error": "Authentication token not available",
                     "endpoint": self.mas_endpoint_name
                 }
             

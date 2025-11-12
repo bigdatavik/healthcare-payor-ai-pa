@@ -2,6 +2,18 @@
 
 All the commands we tested to get the system up and running!
 
+## 🚀 Quick Deploy (After Config Changes)
+
+**After updating `config.py` or any code:**
+
+```bash
+./deploy.sh
+```
+
+That's it! One simple command to redeploy to Databricks Apps.
+
+---
+
 ## 📊 Step 1: Setup Databricks (Already Done!)
 
 The notebook `notebooks/define_rtpa_uc_tables_and_functions.ipynb` handles everything automatically. Just run it in Databricks!

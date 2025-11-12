@@ -1,0 +1,31 @@
+command: ['streamlit', 'run', 'your_app.py']
+
+# IMPORTANT: Do NOT add --server.port or --server.address
+# Databricks Apps handles this automatically
+
+env:
+  # Streamlit configuration
+  - name: 'STREAMLIT_GATHER_USAGE_STATS'
+    value: 'false'
+  
+  # Catalog and schema names
+  - name: 'CATALOG_NAME'
+    value: 'your_catalog_name'
+  
+  - name: 'SCHEMA_NAME'
+    value: 'your_schema_name'
+  
+  # CRITICAL: Set these to empty strings for cloud auto-detection
+  - name: 'DATABRICKS_PROFILE'
+    value: ''  # Empty = auto-detect in Databricks Apps
+  
+  - name: 'WORKSPACE_HOSTNAME'
+    value: ''  # Empty = auto-detect in Databricks Apps
+  
+  # MAS endpoint configuration
+  - name: 'MAS_ENDPOINT_NAME'
+    value: 'your-mas-endpoint-name'
+  
+  - name: 'MAS_MODEL_NAME'
+    value: 'your-mas-endpoint-name'  # Usually same as endpoint name
+

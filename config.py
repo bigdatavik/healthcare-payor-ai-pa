@@ -8,7 +8,7 @@ Update these values for your deployment environment
 # =============================================================================
 
 # Unity Catalog Configuration
-CATALOG_NAME = "rtpa_catalog"  # Update this for your catalog
+CATALOG_NAME = "rtpa_catalog_poc_vik"  # Update this for your catalog
 SCHEMA_NAME = "payor_pa"  # Update this for your schema
 
 # =============================================================================
@@ -28,8 +28,8 @@ WORKSPACE_HOSTNAME = "adb-984752964297111.11.azuredatabricks.net"  # Update this
 
 # Multiagent Orchestrator Endpoint Configuration
 # The MAS endpoint coordinates Genie, UC Functions, and Knowledge Assistant
-MAS_ENDPOINT_NAME = "mas-0d37ae7e-endpoint"  # Update this for your MAS endpoint
-MAS_MODEL_NAME = "mas-0d37ae7e-endpoint"  # Model identifier for MAS endpoint
+MAS_ENDPOINT_NAME = "mas-cd023f1b-endpoint"  # Update this for your MAS endpoint
+MAS_MODEL_NAME = "mas-cd023f1b-endpoint"  # Model identifier for MAS endpoint
 
 # =============================================================================
 # CLOUD DEPLOYMENT CONFIGURATION
