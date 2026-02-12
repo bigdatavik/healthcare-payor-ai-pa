@@ -17,6 +17,6 @@ env:
   # Multiagent Orchestrator (MAS) Configuration
   # MAS coordinates Genie, UC Functions, and Knowledge Assistant internally
   - name: 'MAS_ENDPOINT_NAME'
-    value: 'mas-cd023f1b-endpoint'
+    value: 'mas-66843bf8-endpoint'
   - name: 'MAS_MODEL_NAME'
-    value: 'mas-cd023f1b-endpoint'
+    value: 'mas-66843bf8-endpoint'

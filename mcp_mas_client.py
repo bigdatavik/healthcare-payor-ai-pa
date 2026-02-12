@@ -114,18 +114,18 @@ class MASClient:
             # Response is already a dict
             result = response
             
-            # Extract response text from MAS format: output[0].content[0].text
-            response_text = None
-            
-            if "output" in result and len(result.get("output", [])) > 0:
-                output = result["output"][0]
-                if "content" in output and len(output.get("content", [])) > 0:
-                    response_text = output["content"][0].get("text", str(output))
-                else:
-                    response_text = str(output)
-            elif "predictions" in result:
+            # Match official MAS pattern: collect text from every output and content block, then join.
+            # (REST returns dicts; OpenAI SDK uses: " ".join(getattr(c, "text", "") for output in response.output for content in output.content))
+            all_text_parts = []
+            for output in result.get("output", []):
+                for block in (output.get("content", []) if isinstance(output, dict) else []):
+                    text = (block.get("text", "") if isinstance(block, dict) else "") or ""
+                    if isinstance(text, str) and text.strip():
+                        all_text_parts.append(text.strip())
+            response_text = " ".join(all_text_parts).strip() if all_text_parts else None
+            if response_text is None and result.get("predictions"):
                 response_text = result["predictions"][0] if result["predictions"] else str(result)
-            else:
+            if response_text is None:
                 response_text = str(result)
             
             return {

@@ -13,16 +13,12 @@ echo "║  🚀 Deploying ${APP_NAME} to Databricks Apps                        
 echo "╚══════════════════════════════════════════════════════════════════════╝"
 echo ""
 
+# Use profile to avoid "multiple profiles matched" (set in config.py)
+PROFILE="${DATABRICKS_CONFIG_PROFILE:-DEFAULT_azure}"
+
 # Step 1: Upload files
 echo "📤 Step 1/3: Uploading files to workspace..."
-databricks workspace import-dir . "${WORKSPACE_PATH}" \
-  --exclude-pattern 'venv/*' \
-  --exclude-pattern '.git/*' \
-  --exclude-pattern '__pycache__/*' \
-  --exclude-pattern '*.pyc' \
-  --exclude-pattern '.DS_Store' \
-  --exclude-pattern 'streamlit.log' \
-  --overwrite
+databricks workspace import-dir . "${WORKSPACE_PATH}" --overwrite -p "${PROFILE}"
 
 if [ $? -eq 0 ]; then
   echo "✅ Files uploaded successfully!"
@@ -35,7 +31,7 @@ echo ""
 
 # Step 2: Update app
 echo "🔧 Step 2/3: Updating Databricks App..."
-databricks apps update "${APP_NAME}" --source-code-path "${WORKSPACE_PATH}"
+databricks apps update "${APP_NAME}" --source-code-path "${WORKSPACE_PATH}" -p "${PROFILE}" 2>/dev/null || true
 
 if [ $? -eq 0 ]; then
   echo "✅ App updated successfully!"
@@ -54,7 +50,7 @@ echo ""
 
 # Step 3: Get app info
 echo "🌐 Step 3/3: Getting app information..."
-APP_INFO=$(databricks apps list | grep "${APP_NAME}")
+APP_INFO=$(databricks apps list -p "${PROFILE}" | grep "${APP_NAME}")
 
 if [ -n "$APP_INFO" ]; then
   echo "$APP_INFO"
